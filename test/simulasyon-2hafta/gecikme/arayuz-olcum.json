@@ -1,0 +1,61 @@
+{
+  "fireToReasonMs": 128,
+  "fireButtonTouches": 4,
+  "fireSearchEntries": 1,
+  "countToReviewMs": 180,
+  "countToSaveMs": 247,
+  "countToEndMs": 364,
+  "countButtonTouches": 16,
+  "countNumericEntries": 12,
+  "entered": [
+    [
+      "Dondurma",
+      106.74
+    ],
+    [
+      "Espresso çekirdeği",
+      12.292
+    ],
+    [
+      "Filtre kahve",
+      17.17
+    ],
+    [
+      "Hindi füme",
+      7.06
+    ],
+    [
+      "Jambon",
+      7.06
+    ],
+    [
+      "Maden suyu",
+      1180
+    ],
+    [
+      "Roka",
+      4.36
+    ],
+    [
+      "Sandviç ekmeği",
+      236
+    ],
+    [
+      "Su 50 cl",
+      1780
+    ],
+    [
+      "Süt",
+      72.75
+    ],
+    [
+      "Vanilya şurubu",
+      23.76
+    ],
+    [
+      "Zeytin",
+      4.36
+    ]
+  ],
+  "note": "Chrome otomasyonu; fiziksel raf sayımı ve insan karar süresi dahil değil."
+}

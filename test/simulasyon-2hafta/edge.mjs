@@ -1,0 +1,16 @@
+import { createClient } from '@supabase/supabase-js';
+import { randomUUID } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { carpanBul, aiIleSiniflandir } from '../../eslestirme.js';
+const dir=new URL('./',import.meta.url);const a=JSON.parse(readFileSync(new URL('hesaplar.json',dir),'utf8'));
+const sb=createClient('http://localhost:8791','yerel',{auth:{persistSession:false,autoRefreshToken:false}});
+let r=await sb.auth.signInWithPassword({email:a.emails.other,password:a.password});if(r.error)throw r.error;
+const run=async(name,args)=>{const r=await sb.rpc(name,args);return r.error?{error:r.error.message}:r.data};
+const add=async(ad,birim,fiyat)=>{const r=await sb.from('malzemeler').insert({ad,birim,fiyat}).select('id').single();if(r.error)throw r.error;return r.data.id};
+const milk=await add('Süt','ml',48),syrup=await add('Vanilya şurubu','ml',640);
+const mk=(key,qty,price,label,supplier,irsaliye=false)=>({istek_id:randomUUID(),tur:'fatura',kaynak:'xml',fatura_no:`edge-${key}`,tedarikci:supplier,tarih:'2026-11-16',teslim_tarihi:'2026-11-16',...(irsaliye?{irsaliye:true}:{}),toplamlar:{genel:irsaliye?0:Math.round(qty*price/1000*100)/100},satirlar:[{metin:label,miktar:qty,birim:'ml',tutar_dahil:Math.round(qty*price/1000*100)/100,sinif:'eslesti',malzeme_id:milk,carpan:1,barista_onayi:true,sayim:'sayildi',gelen_miktar:qty,teslimat:'tam'}]});
+const before=await run('stok_durumu');const irsa=await run('belge_kaydet',{p:mk('irsa',12000,48,'SÜT 1 L','Süt Tedarikçisi',true)});const afterIrsa=await run('stok_durumu');const invoice=await run('belge_kaydet',{p:mk('invoice',12000,48,'SÜT 1 L','Süt Tedarikçisi')});const afterInvoice=await run('stok_durumu');
+const syrupFactor=carpanBul('adet','ml','VANİLYA ŞURUBU 750 ML*12');const syrupFactorSpaced=carpanBul('adet','ml','VANİLYA ŞURUBU 750 ML X 12');
+const fruit=aiIleSiniflandir({metin:'MEYVE 400 TL',miktar:1,birim:'adet',ai:null},{malzemeler:[{id:milk,ad:'Süt',birim:'ml',aktif:true},{id:syrup,ad:'Vanilya şurubu',birim:'ml',aktif:true}],defter:[],tedarikciAnahtar:'manav',tedarikciAdi:'Manav'});
+writeFileSync(new URL('kenar-sonuclar.json',dir),JSON.stringify({irsa,invoice,stok:{before,afterIrsa,afterInvoice},syrupFactor,syrupFactorSpaced,fruit},null,2));
+console.log(JSON.stringify({irsa,invoice,milkBefore:before?.satirlar?.find(x=>x.malzeme_id===milk),milkAfterIrsa:afterIrsa?.satirlar?.find(x=>x.malzeme_id===milk),milkAfterInvoice:afterInvoice?.satirlar?.find(x=>x.malzeme_id===milk),syrupFactor,syrupFactorSpaced,fruit}));

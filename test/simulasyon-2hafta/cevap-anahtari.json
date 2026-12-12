@@ -1,0 +1,381 @@
+{
+  "period": "2026-11-03..2026-11-16",
+  "shifts": [
+    {
+      "date": "2026-11-03",
+      "morning": "b1 07–15",
+      "evening": "b3 15–23"
+    },
+    {
+      "date": "2026-11-04",
+      "morning": "b2 07–15",
+      "evening": "b4 15–23"
+    },
+    {
+      "date": "2026-11-05",
+      "morning": "b3 07–15",
+      "evening": "b1 15–23"
+    },
+    {
+      "date": "2026-11-06",
+      "morning": "b4 07–15",
+      "evening": "b2 15–23"
+    },
+    {
+      "date": "2026-11-07",
+      "morning": "b1 07–15",
+      "evening": "b3 15–23"
+    },
+    {
+      "date": "2026-11-08",
+      "morning": "b2 07–15",
+      "evening": "b4 15–23"
+    },
+    {
+      "date": "2026-11-09",
+      "morning": "b3 07–15",
+      "evening": "b1 15–23"
+    },
+    {
+      "date": "2026-11-10",
+      "morning": "b4 07–15",
+      "evening": "b2 15–23"
+    },
+    {
+      "date": "2026-11-11",
+      "morning": "b1 07–15",
+      "evening": "b3 15–23"
+    },
+    {
+      "date": "2026-11-12",
+      "morning": "b2 07–15",
+      "evening": "b4 15–23"
+    },
+    {
+      "date": "2026-11-13",
+      "morning": "b3 07–15",
+      "evening": "b1 15–23"
+    },
+    {
+      "date": "2026-11-14",
+      "morning": "b4 07–15",
+      "evening": "b2 15–23"
+    },
+    {
+      "date": "2026-11-15",
+      "morning": "b1 07–15",
+      "evening": "b3 15–23"
+    },
+    {
+      "date": "2026-11-16",
+      "morning": "b2 07–15",
+      "evening": "b4 15–23"
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-11-03",
+      "total": 216,
+      "productCount": {
+        "Espresso": 20,
+        "Americano": 29,
+        "Latte": 58,
+        "Cappuccino": 29,
+        "Filtre Kahve": 20,
+        "Vanilyalı Latte": 20,
+        "Flat White": 17,
+        "Dondurmalı Kahve": 14,
+        "Buzlu Latte": 14,
+        "Jambonlu Sandviç": 8,
+        "Hindi Füme Sandviç": 8
+      },
+      "physicalMilk": 171100,
+      "evening": "b3"
+    },
+    {
+      "date": "2026-11-04",
+      "total": 228,
+      "productCount": {
+        "Espresso": 20,
+        "Americano": 29,
+        "Latte": 58,
+        "Cappuccino": 29,
+        "Flat White": 18,
+        "Filtre Kahve": 20,
+        "Vanilyalı Latte": 20,
+        "Dondurmalı Kahve": 14,
+        "Buzlu Latte": 14,
+        "Jambonlu Sandviç": 8,
+        "Hindi Füme Sandviç": 8
+      },
+      "physicalMilk": 143550,
+      "evening": "b4"
+    },
+    {
+      "date": "2026-11-05",
+      "total": 205,
+      "productCount": {
+        "Espresso": 20,
+        "Americano": 27,
+        "Latte": 49,
+        "Cappuccino": 29,
+        "Filtre Kahve": 20,
+        "Vanilyalı Latte": 20,
+        "Flat White": 14,
+        "Dondurmalı Kahve": 14,
+        "Buzlu Latte": 14,
+        "Jambonlu Sandviç": 8,
+        "Hindi Füme Sandviç": 8
+      },
+      "physicalMilk": 118100,
+      "evening": "b1"
+    },
+    {
+      "date": "2026-11-06",
+      "total": 232,
+      "productCount": {
+        "Espresso": 20,
+        "Americano": 29,
+        "Latte": 58,
+        "Cappuccino": 35,
+        "Flat White": 18,
+        "Filtre Kahve": 20,
+        "Vanilyalı Latte": 20,
+        "Dondurmalı Kahve": 14,
+        "Buzlu Latte": 14,
+        "Jambonlu Sandviç": 8,
+        "Hindi Füme Sandviç": 8
+      },
+      "physicalMilk": 169650,
+      "evening": "b2"
+    },
+    {
+      "date": "2026-11-07",
+      "total": 342,
+      "productCount": {
+        "Espresso": 27,
+        "Americano": 47,
+        "Latte": 87,
+        "Cappuccino": 47,
+        "Flat White": 21,
+        "Filtre Kahve": 29,
+        "Vanilyalı Latte": 27,
+        "Dondurmalı Kahve": 20,
+        "Buzlu Latte": 20,
+        "Su": 5,
+        "Maden Suyu": 5,
+        "Jambonlu Sandviç": 13,
+        "Hindi Füme Sandviç": 13
+      },
+      "physicalMilk": 128150,
+      "evening": "b3"
+    },
+    {
+      "date": "2026-11-08",
+      "total": 371,
+      "productCount": {
+        "Espresso": 29,
+        "Americano": 47,
+        "Latte": 92,
+        "Cappuccino": 49,
+        "Flat White": 24,
+        "Filtre Kahve": 35,
+        "Vanilyalı Latte": 29,
+        "Dondurmalı Kahve": 21,
+        "Buzlu Latte": 21,
+        "Su": 5,
+        "Maden Suyu": 5,
+        "Jambonlu Sandviç": 13,
+        "Hindi Füme Sandviç": 13
+      },
+      "physicalMilk": 85350,
+      "evening": "b4"
+    },
+    {
+      "date": "2026-11-09",
+      "total": 219,
+      "productCount": {
+        "Espresso": 20,
+        "Americano": 29,
+        "Latte": 58,
+        "Cappuccino": 29,
+        "Flat White": 18,
+        "Filtre Kahve": 20,
+        "Vanilyalı Latte": 20,
+        "Dondurmalı Kahve": 14,
+        "Buzlu Latte": 14,
+        "Jambonlu Sandviç": 8,
+        "Hindi Füme Sandviç": 8
+      },
+      "physicalMilk": 137800,
+      "evening": "b1"
+    },
+    {
+      "date": "2026-11-10",
+      "total": 224,
+      "productCount": {
+        "Espresso": 20,
+        "Americano": 29,
+        "Latte": 58,
+        "Cappuccino": 29,
+        "Flat White": 18,
+        "Filtre Kahve": 20,
+        "Vanilyalı Latte": 20,
+        "Dondurmalı Kahve": 14,
+        "Buzlu Latte": 14,
+        "Jambonlu Sandviç": 8,
+        "Hindi Füme Sandviç": 8
+      },
+      "physicalMilk": 107250,
+      "evening": "b2"
+    },
+    {
+      "date": "2026-11-11",
+      "total": 218,
+      "productCount": {
+        "Espresso": 20,
+        "Americano": 29,
+        "Latte": 58,
+        "Cappuccino": 29,
+        "Flat White": 18,
+        "Filtre Kahve": 20,
+        "Vanilyalı Latte": 20,
+        "Dondurmalı Kahve": 14,
+        "Buzlu Latte": 14,
+        "Jambonlu Sandviç": 8,
+        "Hindi Füme Sandviç": 8
+      },
+      "physicalMilk": 78200,
+      "evening": "b3"
+    },
+    {
+      "date": "2026-11-12",
+      "total": 207,
+      "productCount": {
+        "Espresso": 20,
+        "Americano": 27,
+        "Latte": 55,
+        "Cappuccino": 29,
+        "Filtre Kahve": 20,
+        "Vanilyalı Latte": 20,
+        "Flat White": 14,
+        "Dondurmalı Kahve": 14,
+        "Buzlu Latte": 14,
+        "Jambonlu Sandviç": 8,
+        "Hindi Füme Sandviç": 8
+      },
+      "physicalMilk": 131850,
+      "evening": "b4"
+    },
+    {
+      "date": "2026-11-13",
+      "total": 231,
+      "productCount": {
+        "Espresso": 20,
+        "Americano": 29,
+        "Latte": 58,
+        "Cappuccino": 35,
+        "Flat White": 18,
+        "Filtre Kahve": 20,
+        "Vanilyalı Latte": 20,
+        "Dondurmalı Kahve": 14,
+        "Buzlu Latte": 14,
+        "Jambonlu Sandviç": 8,
+        "Hindi Füme Sandviç": 8
+      },
+      "physicalMilk": 103100,
+      "evening": "b1"
+    },
+    {
+      "date": "2026-11-14",
+      "total": 354,
+      "productCount": {
+        "Espresso": 29,
+        "Americano": 47,
+        "Latte": 87,
+        "Cappuccino": 49,
+        "Flat White": 24,
+        "Filtre Kahve": 29,
+        "Vanilyalı Latte": 29,
+        "Dondurmalı Kahve": 20,
+        "Buzlu Latte": 20,
+        "Su": 5,
+        "Maden Suyu": 5,
+        "Jambonlu Sandviç": 13,
+        "Hindi Füme Sandviç": 13
+      },
+      "physicalMilk": 61950,
+      "evening": "b2"
+    },
+    {
+      "date": "2026-11-15",
+      "total": 328,
+      "productCount": {
+        "Espresso": 27,
+        "Americano": 40,
+        "Latte": 87,
+        "Cappuccino": 47,
+        "Flat White": 21,
+        "Filtre Kahve": 29,
+        "Vanilyalı Latte": 27,
+        "Dondurmalı Kahve": 20,
+        "Buzlu Latte": 20,
+        "Su": 5,
+        "Maden Suyu": 5,
+        "Jambonlu Sandviç": 13,
+        "Hindi Füme Sandviç": 13
+      },
+      "physicalMilk": 100150,
+      "evening": "b3"
+    },
+    {
+      "date": "2026-11-16",
+      "total": 211,
+      "productCount": {
+        "Espresso": 20,
+        "Americano": 27,
+        "Latte": 58,
+        "Cappuccino": 29,
+        "Filtre Kahve": 20,
+        "Vanilyalı Latte": 20,
+        "Flat White": 17,
+        "Dondurmalı Kahve": 14,
+        "Buzlu Latte": 14,
+        "Jambonlu Sandviç": 8,
+        "Hindi Füme Sandviç": 8
+      },
+      "physicalMilk": 72750,
+      "evening": "b4"
+    }
+  ],
+  "milkLeakDays": [
+    "2026-11-03",
+    "2026-11-07",
+    "2026-11-11",
+    "2026-11-15"
+  ],
+  "unloggedSpill": "2026-11-10: 3000 ml",
+  "missingZ": "2026-11-11",
+  "lateCount": "2026-11-13 due / 2026-11-16 actual",
+  "wrongRecipe": "Buzlu Latte 250 ml entered / 150 ml actual",
+  "totalDrinks": 3586,
+  "physical": {
+    "milk": 72750,
+    "espresso": 12292,
+    "filter": 17170,
+    "syrup": 23760,
+    "icecream": 106740,
+    "water": 1780,
+    "soda": 1180,
+    "bread": 236,
+    "ham": 7060,
+    "turkey": 7060,
+    "rocket": 4360,
+    "olive": 4360
+  },
+  "actualDrinks": 3568,
+  "invoiceRisks": [
+    "750 ML*12: 4 şişe x 750 ml = 3000 ml; 12 koli içi yazısıdır",
+    "MEYVE 400 TL: ağırlık bilinmiyor, stok miktarı uydurulamaz"
+  ]
+}

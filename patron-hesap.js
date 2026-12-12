@@ -221,3 +221,40 @@ export function yuzdeEki(metin) {
   if (son !== '0') return { 1: 'i', 2: 'si', 3: 'ü', 4: 'ü', 5: 'i', 6: 'sı', 7: 'si', 8: 'i', 9: 'u' }[son];
   return { 1: 'u', 2: 'si', 3: 'u', 4: 'ı', 5: 'si', 6: 'ı', 7: 'i', 8: 'i', 9: 'ı' }[d.slice(-2, -1)] ?? 'ı';
 }
+
+// ---------- Çekirdek: kayıp = kayıtlı + açıklanamayan (sunucudaki kayip_ozeti ile aynı formüller) ----------
+
+// Olması gereken = önceki sayım + gelen − satılan (POS adet × reçete) − kayıtlı kayıp
+export const olmasiGereken = ({ onceki, gelen = 0, satilan = 0, kayitliKayip = 0 }) =>
+  Number(onceki) + Number(gelen) - Number(satilan) - Number(kayitliKayip);
+
+// Açıklanamayan fark = sayılan − olması gereken (eksi: mal eksik). Satış raporu eksik dönemde hesaplanmaz → null.
+export const aciklanamayanFark = (sayilan, beklenen, { satisEksikGun = 0 } = {}) =>
+  (satisEksikGun > 0 ? null : Number(sayilan) - Number(beklenen));
+
+// Kayıt oranı % = kayıtlı ÷ (kayıtlı + açıklanamayan). Hesaplanamıyorsa (eksik gün, ikisi de 0) null.
+export function kayitOrani(kayitli, aciklanamayan) {
+  if (aciklanamayan == null || kayitli == null) return null;
+  const top = Number(kayitli) + Number(aciklanamayan);
+  return top > 0 ? Math.round(Number(kayitli) / top * 100) : null;
+}
+
+// Geçen döneme göre yön: 'yukari' | 'asagi' | 'ayni' | null
+export function oranYonu(oran, onceki) {
+  if (oran == null || onceki == null) return null;
+  return oran > onceki ? 'yukari' : oran < onceki ? 'asagi' : 'ayni';
+}
+
+// Özet'in tek cümlesi
+export function kayipCumlesi(o) {
+  if (!o || o.durum !== 'tamam') return null;
+  return `Bu hafta ${tlYaz(o.toplam)} kayıp`;
+}
+
+// "16 Kasım satış raporu eksik · kasa yükleyecek" (birden çoksa ilk ve sayı)
+export function eksikGunCumlesi(gunler, kasaVar = false) {
+  if (!gunler?.length) return null;
+  const t = (s) => new Date(`${s}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  const ne = gunler.length === 1 ? `${t(gunler[0])} satış raporu eksik` : `${t(gunler[0])} ve ${gunler.length - 1} gün daha satış raporu eksik`;
+  return `${ne} · ${kasaVar ? 'kasa yükleyecek' : 'sen yükle'}`;
+}

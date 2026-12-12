@@ -1,12 +1,12 @@
-import { readSalesFile, salesFileKind, KurulumIsler } from './satis-okuma.js?v=e73d108b6d';
+import { readSalesFile, salesFileKind, KurulumIsler } from './satis-okuma.js?v=c2c2494ca2';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=e73d108b6d';
-import { dosyaTuru, dosyaOzeti, xmlDosyaOku, pdfOku, pdfIlkSayfa, fotolariOku, toplamKontrol, aiSonucunuCevir } from './okuma.js?v=e73d108b6d';
-import { anahtar, aiIleSiniflandir, carpanBul } from './eslestirme.js?v=e73d108b6d';
-import { karekodOnce, karekodBul, karekodlaKarsilastir, karekoduUygula } from './karekod.js?v=e73d108b6d';
-import { ayniMiktar, teslimatKarari, satirEsle, kesinKaynak } from './mal-kabul.js?v=e73d108b6d';
-import { okunurMiktar, tlYaz, miktarTl, acikDurumu, acikOrani, donemYaz, yeterDurumu, trendSvg, raporCsv,
-  sayimGecikti, farkDurumu, gunTahminiVar, satisEksik, farkSatiri, yuzdeEki, yaklasikTl } from './patron-hesap.js?v=e73d108b6d';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=c2c2494ca2';
+import { dosyaTuru, dosyaOzeti, xmlDosyaOku, pdfOku, pdfIlkSayfa, fotolariOku, toplamKontrol, aiSonucunuCevir } from './okuma.js?v=c2c2494ca2';
+import { anahtar, aiIleSiniflandir, carpanBul } from './eslestirme.js?v=c2c2494ca2';
+import { karekodOnce, karekodBul, karekodlaKarsilastir, karekoduUygula } from './karekod.js?v=c2c2494ca2';
+import { ayniMiktar, teslimatKarari, satirEsle, kesinKaynak } from './mal-kabul.js?v=c2c2494ca2';
+import { okunurMiktar, tlYaz, miktarTl, donemYaz, yeterDurumu,
+  sayimGecikti, gunTahminiVar, kayipCumlesi, oranYonu, eksikGunCumlesi } from './patron-hesap.js?v=c2c2494ca2';
 
 const app = document.getElementById('app');
 // Patron ekranında stok farkı eksi işaretsiz yazılır (−209 TL yerine "209 TL fark"). "Kayıp" denmez: fark okuma ya da
@@ -136,8 +136,8 @@ function mekanSecEkrani(user) {
   app.innerHTML = `
     <p class="bilgi">${esc(user.email)} olarak giriş yaptın. Bu hesap henüz bir mekana bağlı değil.</p>
     <form class="kart" id="katil">
-      <h2>Baristayım: davet koduyla katıl</h2>
-      <p class="bilgi">Kodu patronundan iste.</p>
+      <h2>Baristayım ya da kasadayım: davet koduyla katıl</h2>
+      <p class="bilgi">Kodu patronundan iste (barista ve kasanın kodu ayrıdır).</p>
       <label for="kod">Davet kodu</label>
       <input id="kod" name="kod" autocapitalize="characters" autocomplete="off" required>
       <label for="ad1">Adın</label>
@@ -180,6 +180,7 @@ let kurulumcu = false;
 async function anaEkran(user, uye) {
   const patron = uye.rol === 'patron';
   mekan = { id: uye.mekan_id };
+  if (uye.rol === 'kasa') return kasaEkrani(user, uye);
   if (!patron) return baristaEkrani(user, uye);
   mekanAdi = uye.mekanlar.ad;
   if (!PATRON_SEKMELER.some(([k]) => k === aktifSekme)) aktifSekme = 'ozet';
@@ -199,7 +200,6 @@ async function anaEkran(user, uye) {
   }));
   const icerik = app.querySelector('#icerik');
   if (aktifSekme === 'stok') return stokSekmesi(icerik);
-  if (aktifSekme === 'rapor') return stokFarkiSekmesi(icerik);
   if (aktifSekme === 'giris') return girisSekmesi(icerik, user, patron);
   if (aktifSekme === 'ayar') return ayarlarSekmesi(icerik, user, uye, patron);
   return ozetSekmesi(icerik);
@@ -247,7 +247,6 @@ function sayacBaslat(kok) {
 const PATRON_SEKMELER = [
   ['ozet', 'Özet', ikon('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/>')],
   ['stok', 'Stok', ikon('<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>')],
-  ['rapor', 'Rapor', ikon('<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>')],
   ['giris', 'Girişler', ikon('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>')],
   ['ayar', 'Ayarlar', ikon('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>')],
 ];
@@ -277,135 +276,9 @@ function ayarlarSekmesi(icerik, user, uye, patron) {
 // Bir dönemde açık "büyük" mü: en çok açık veren malzemelerden biri eşiği geçiyorsa (Rapor'la aynı kural).
 const kisaTarih = (t) => new Date(`${t}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 
-// Kurulumda bekleyen (okunamamış) fatura / satış raporu uyarısı.
-function bekleyenUyarisi(eksik) {
-  const parca = [];
-  if (eksik?.bekleyen_fatura) parca.push(`${eksik.bekleyen_fatura} fatura`);
-  if (eksik?.bekleyen_satis_raporu) parca.push(`${eksik.bekleyen_satis_raporu} satış raporu`);
-  if (!parca.length) return '';
-  return `<div class="durum-kart sari" role="status"><b>${parca.join(' ve ')} kontrol bekliyor</b>
-    <span>Fotoğraftan okunamadı, ekibimiz işliyor. İşlenince rakamlar değişebilir${eksik.en_eski
-      ? ` (en eskisi ${esc(kisaTarih(eksik.en_eski))})` : ''}.</span></div>`;
-}
-
 // ---------- Teslimat kontrolü: faturadaki ile sayılan farklıysa patronun görevi (kararı patron verir) ----------
 const COZUMLER = [['iade', 'İade alındı'], ['sonra_geldi', 'Sonraki teslimatta geldi'], ['indirim', 'İndirim yapıldı'],
   ['fark_yok', 'Fark yok (sayım hatası)'], ['diger', 'Diğer…']];
-
-function teslimatKarti(gorevler) {
-  if (!gorevler.length) return '';
-  return `<section class="kart gorev-kart" id="teslimat-gorevleri">
-    <h2>Teslimat kontrolü <span class="rozet">${gorevler.length}</span></h2>
-    ${gorevler.map((g) => {
-      const fark = Number(g.faturadaki) - Number(g.gelen);
-      const oran = Number(g.faturadaki) > 0 ? Math.max(0, Math.min(100, (Number(g.gelen) / Number(g.faturadaki)) * 100)) : 0;
-      return `<div class="gorev" data-gorev="${esc(g.id)}">
-        <div class="gorev-ust">
-          <span class="gorev-ikon" aria-hidden="true">${malzemeIkonu({ ad: g.malzeme, birim: g.birim })}</span>
-          <div class="gorev-baslik"><b>${esc(g.malzeme)}: ${okunurMiktar(Math.abs(fark), g.birim)} ${fark > 0 ? 'eksik' : 'fazla'} teslimat</b>
-            <small>${esc(g.tedarikci ?? 'Fatura')} · ${g.belge_tarihi ? esc(kisaTarih(g.belge_tarihi)) : ''}${g.fark_tl != null
-              ? ` · ${tlYaz(Math.abs(g.fark_tl))}` : ''}</small></div>
-        </div>
-        <div class="teslim-cubuk" aria-hidden="true"><span style="width:${oran.toFixed(1)}%"></span></div>
-        <div class="teslim-rakam"><span>Faturada <b>${okunurMiktar(g.faturadaki, g.birim)}</b></span>
-          <span>Gelen <b>${okunurMiktar(g.gelen, g.birim)}</b></span></div>
-        ${g.okuma_supheli ? '<p class="uyari-yazi">Okuma şüpheli: karar vermeden önce faturaya bak.</p>' : ''}
-        ${g.barista_notu ? `<p class="barista-notu">“${esc(g.barista_notu)}” · ${esc(g.giren_ad ?? '')}</p>` : ''}
-        ${g.dosyalar?.length ? `<details class="fatura-gor"><summary>Faturayı gör</summary>
-          <div class="belgeler" data-dosyalar="${esc(JSON.stringify(g.dosyalar))}"></div></details>` : ''}
-        <div class="cozum-dugmeleri">${COZUMLER.map(([k, ad]) => `<button class="ikincil kucuk" data-cozum="${k}">${ad}</button>`).join('')}</div>
-        <div class="cozum-not" hidden><input maxlength="300" placeholder="Ne oldu? (kısa açıklama)" aria-label="Açıklama">
-          <button class="kucuk" data-cozum-kaydet>Kapat</button></div>
-        <p class="mesaj"></p>
-      </div>`;
-    }).join('')}
-  </section>`;
-}
-
-function teslimatKartiBagla(icerik, yenile) {
-  icerik.querySelectorAll('#teslimat-gorevleri details.fatura-gor').forEach((d) => d.addEventListener('toggle', () => {
-    const kutu = d.querySelector('[data-dosyalar]');
-    if (d.open && kutu) belgeleriGoster(kutu, JSON.parse(kutu.dataset.dosyalar));
-  }));
-  icerik.querySelectorAll('#teslimat-gorevleri .gorev').forEach((g) => {
-    const mesaj = g.querySelector('.mesaj');
-    const kapat = async (cozum, not = null) => {
-      g.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-      try {
-        await rpcVeri('teslimat_farki_coz', { p_id: g.dataset.gorev, p_cozum: cozum, p_not: not });
-        yenile();
-      } catch (err) {
-        g.querySelectorAll('button').forEach((b) => { b.disabled = false; });
-        mesaj.className = 'mesaj hata';
-        mesaj.textContent = hataMetni(err);
-      }
-    };
-    g.querySelectorAll('[data-cozum]').forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.cozum === 'diger') { g.querySelector('.cozum-not').hidden = false; g.querySelector('.cozum-not input').focus(); return; }
-      kapat(b.dataset.cozum);
-    }));
-    g.querySelector('[data-cozum-kaydet]').addEventListener('click', () => {
-      const not = g.querySelector('.cozum-not input').value.trim();
-      if (!not) { mesaj.className = 'mesaj hata'; mesaj.textContent = 'Kısa bir açıklama yaz.'; return; }
-      kapat('diger', not);
-    });
-  });
-}
-
-// ---------- Fiyatı doğrulanmayan kalemler (patron) ----------
-// Mal stoğa girdi ama fiyatı doğrulanamadı (KDV belirsiz ya da fatura toplamı tutmadı). Patron faturadaki tutarı
-// (KDV dahil) yazar ya da kayıtlı fiyatı onaylar. Vergi sorusu yok.
-function fiyatKontrolKarti(liste) {
-  if (!liste?.length) return '';
-  return `<section class="kart gorev-kart" id="fiyat-kontrol">
-    <h2>Tutar onayı bekleyenler <span class="rozet">${liste.length}</span></h2>
-    <p class="bilgi kucuk-yazi">Mal stoğa girdi. Faturadaki tutarı yaz ya da kayıtlı fiyatı onayla.</p>
-    ${liste.map((x) => `<div class="gorev" data-fk="${esc(x.id)}">
-        <div class="gorev-ust">
-          <span class="gorev-ikon" aria-hidden="true">${malzemeIkonu({ ad: x.malzeme, birim: x.birim })}</span>
-          <div class="gorev-baslik"><b>${esc(x.malzeme)}: ${okunurMiktar(x.faturadaki ?? x.miktar, x.birim)}</b>
-            <small>${esc(x.tedarikci ?? 'Fatura')} · ${esc(kisaTarih(x.tarih))}${x.satir_metni ? ` · ${esc(x.satir_metni)}` : ''}</small></div>
-        </div>
-        ${x.toplam_tutuyor === false ? '<p class="uyari-yazi">Fatura toplamı tutmuyor: fotoğrafı kontrol et.</p>' : ''}
-        ${x.dosyalar?.length ? `<details class="fatura-gor"><summary>Faturayı gör</summary>
-          <div class="belgeler" data-dosyalar="${esc(JSON.stringify(x.dosyalar))}"></div></details>` : ''}
-        <label class="not-alani">Faturada bu satırın tutarı (TL, KDV dahil)
-          <input inputmode="decimal" autocomplete="off" data-fk-tutar placeholder="Örn. 2.520"></label>
-        <div class="cozum-dugmeleri"><button class="kucuk" data-fk-onay>Onayla ✓</button>
-          ${Number(x.onayli_fiyat) > 0
-            ? `<button class="ikincil kucuk" data-fk-kayitli>Kayıtlı fiyat doğru (${tlYaz(x.onayli_fiyat)}/${birimFiyatAdi(x.birim)})</button>`
-            : '<small class="bilgi">Onaylı fiyatı yok: TL toplamlarına girmiyor.</small>'}</div>
-        <p class="mesaj"></p>
-      </div>`).join('')}
-  </section>`;
-}
-
-function fiyatKontrolKartiBagla(icerik, yenile) {
-  icerik.querySelectorAll('#fiyat-kontrol details.fatura-gor').forEach((d) => d.addEventListener('toggle', () => {
-    const kutu = d.querySelector('[data-dosyalar]');
-    if (d.open && kutu) belgeleriGoster(kutu, JSON.parse(kutu.dataset.dosyalar));
-  }));
-  icerik.querySelectorAll('#fiyat-kontrol .gorev').forEach((g) => {
-    const mesaj = g.querySelector('.mesaj');
-    const kapat = async (tutar) => {
-      g.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-      try {
-        await rpcVeri('fiyat_kontrol_coz', { p_kalem: Number(g.dataset.fk), p_tutar: tutar });
-        yenile();
-      } catch (err) {
-        g.querySelectorAll('button').forEach((b) => { b.disabled = false; });
-        mesaj.className = 'mesaj hata';
-        mesaj.textContent = hataMetni(err);
-      }
-    };
-    g.querySelector('[data-fk-onay]').addEventListener('click', () => {
-      const n = sayiOku(g.querySelector('[data-fk-tutar]').value);
-      if (!(n > 0)) { mesaj.className = 'mesaj hata'; mesaj.textContent = 'Faturadaki tutarı yaz.'; return; }
-      kapat(n);
-    });
-    g.querySelector('[data-fk-kayitli]')?.addEventListener('click', () => kapat(null));
-  });
-}
 
 // ---------- Bugünkü kontrol: patron yalnız dikkat etmesi gerekeni görür; sorun yoksa yeşil ----------
 const gunFarki = (a, b) => Math.round((new Date(`${a}T12:00:00`) - new Date(`${b}T12:00:00`)) / 864e5);
@@ -419,10 +292,6 @@ async function sonSatisYukleme() {
     .order('olusturma', { ascending: false }).limit(1);
   return data?.[0]?.olusturma ?? null;
 }
-// Her dönemin durumu kendi geçmişine göre (grafikte kırmızı sütun)
-const donemDurumlari = (trend, ayar) => trend.forEach((d, i) => {
-  d.buyuk = Boolean(farkDurumu(trend.slice(i), ayar.fark_esigi, ayar.fark_siniri_tl)?.sorun);
-});
 // Ada bulunma eki: "Süt" → "Sütte", "Espresso" → "Espressoda", "Espresso çekirdeği" → "Espresso çekirdeğinde".
 // Parantez atılır; rakam ya da birimle bitiyorsa kesme işareti: "Bardak 12 oz'da".
 function deEki(ad) {
@@ -452,95 +321,6 @@ const satisGunYazi = (gun, satisGun) => (Number(satisGun) > 0
 // Sayım isteğinin durumu (düğmenin yerine)
 const TALEP_YAZI = { bekliyor: 'Sayım istendi · bekliyor', goruldu: 'Barista gördü · sayım bekleniyor' };
 
-// Özet'in durum kartı: tek cümle + küçük alt satır.
-//   a) sayım gecikti → amber, tek ana eylem "Sayım iste"
-//   b) dönemin satış raporu eksik → amber, stok farkı hesaplanmaz, tek ana eylem "Satış raporunu yükle"
-//   c) normal → nötr kart + ✓   d) fark yüksek → kırmızı
-function durumKarti({ son, fd, sayimEski, stok, talep, esik }) {
-  const donem = donemYaz(son.baslangic, son.bitis);
-  if (sayimEski) {
-    const gun = gunFarki(stok.tarih, son.bitis);
-    const acik = talep && talep.durum !== 'tamamlandi';
-    return `<section class="kart ozet-durum amber">
-      <h2 class="durum-baslik">Sayım gerekiyor</h2>
-      <p class="durum-cumle">${gun} gündür sayım yapılmadı, stok farkı güncel değil.</p>
-      ${acik ? `<p class="durum-istendi">${TALEP_YAZI[talep.durum]}</p>` : '<button class="durum-dugme" id="sayim-iste">Sayım iste</button>'}
-      <p class="durum-alt">Son ölçülen dönem (${esc(donem)}): ${fd.mod === 'satis_eksik' ? 'satış raporu eksik' : `${tlYaz(fd.fark)} fark`}</p>
-    </section>`;
-  }
-  const tamam = talep?.durum === 'tamamlandi'
-    ? `<p class="durum-alt">✓ İstediğin sayım tamamlandı · ${esc(kisaTarih(String(talep.tamamlandi).slice(0, 10)))}</p>` : '';
-  if (fd.mod === 'satis_eksik') {
-    return `<section class="kart ozet-durum amber">
-      <h2 class="durum-baslik">Satış raporu eksik, stok farkı hesaplanamıyor</h2>
-      <p class="durum-cumle">${esc(donem)}: ${satisGunYazi(fd.gun, fd.satisGun)}.</p>
-      <button class="durum-dugme" data-kontrol-git="satis">Satış raporunu yükle</button>${tamam}
-    </section>`;
-  }
-  if (fd.sorun) {
-    const sorunlu = (son.en_cok_acik ?? []).find((x) => acikDurumu(x, esik) === 'buyuk');
-    return `<button class="kart ozet-durum kirmizi" data-kontrol-git="fark:${esc(son.sayim_id)}:${esc(sorunlu?.malzeme_id ?? '')}">
-      <span class="durum-ust"><span class="durum-baslik">${sorunlu ? `${esc(deEki(sorunlu.ad))} fark var` : 'Stok farkı yüksek'}</span>
-        <span class="kontrol-ok" aria-hidden="true">${simge('ok')}</span></span>
-      <span class="durum-alt">${farkSatiri(fd)}</span>${tamam}
-    </button>`;
-  }
-  return `<section class="kart ozet-durum normal">
-    <h2 class="durum-baslik"><span class="tik" aria-hidden="true">✓</span>Her şey yolunda</h2>
-    <p class="durum-alt">${farkSatiri(fd)}</p>${tamam}
-  </section>`;
-}
-
-// "Yapman gerekenler": en fazla 3 satır, her satır sorun + eylem, önem sırasıyla; dokununca kaynağı açılır.
-// Durum kartındaki bilgi tekrarlanmaz; veriye dayanmayan öneri (tahmin yokken "sipariş et") gösterilmez.
-function yapilacaklarKarti({ kontrol, fiyatlar, eksik, son, fd, stok, sayimEski, esik, tahminVar, raporsuzGun, satisBekleyen = [], tarifsiz = [] }) {
-  const m = [];     // [renk, başlık, eylem, git]
-  const kritik = tahminVar ? stok.malzemeler.filter((x) => x.yeter_gun != null && x.yeter_gun < 2 && x.aktif !== false)
-    .sort((x, y) => x.yeter_gun - y.yeter_gun) : [];
-  if (kritik.length) {
-    const k = kritik[0];
-    m.push(['kirmizi', `${k.ad} sipariş et · ${k.yeter_gun < 1 ? 'bugün bitebilir' : `${k.yeter_gun} gün kaldı`}`,
-      kritik.length > 1 ? `${kritik.length - 1} malzeme daha 2 günden az yeter` : 'Stokta 2 günden az kaldı', 'stok']);
-  }
-  if (kontrol && Number(kontrol.acik_teslimat)) {
-    m.push(['amber', `${kontrol.acik_teslimat} teslimatta eksik var`,
-      `${Number(kontrol.acik_teslimat_tl) ? `${tlYaz(kontrol.acik_teslimat_tl)} eksik mal · ` : ''}karar ver`, '#teslimat-gorevleri']);
-  }
-  // Malzeme farkları burada değil "Fark nereden"de; burada yalnız eylemler.
-  for (const b of satisBekleyen.slice(0, 1)) {
-    m.push(['amber', 'Satış raporu işlenmeyi bekliyor', `${b.giren_ad ?? 'Barista'} yükledi · kontrol edip kaydet`, `satis:${b.id}`]);
-  }
-  // Durum kartı zaten "Satış raporunu yükle" diyorsa tekrarlanmaz.
-  const kartSatisIstiyor = !sayimEski && fd?.mod === 'satis_eksik';
-  if (!satisBekleyen.length && !kartSatisIstiyor && raporsuzGun != null && raporsuzGun > 3) {
-    m.push(['amber', `${raporsuzGun} gündür satış raporu yüklenmedi`, 'Kasadan satış raporunu yükle', 'satis']);
-  }
-  const ekipteSatis = Math.max(0, Number(eksik?.bekleyen_satis_raporu || 0) - satisBekleyen.length);
-  if (Number(eksik?.bekleyen_fatura) || ekipteSatis) {
-    m.push(['notr', `${[eksik.bekleyen_fatura ? `${eksik.bekleyen_fatura} fatura` : '', ekipteSatis ? `${ekipteSatis} satış raporu` : '']
-      .filter(Boolean).join(' ve ')} işleniyor`, 'Ekibimiz işliyor, senin bir şey yapman gerekmiyor', null]);
-  }
-  if (Number(kontrol?.fiyat_kontrol)) {
-    m.push(['amber', `${kontrol.fiyat_kontrol} fatura satırı tutar onayı bekliyor`, 'Faturadaki tutarı yaz', '#fiyat-kontrol']);
-  }
-  for (const f of (fiyatlar ?? []).filter((x) => x.uyari).slice(0, 1)) {
-    m.push(['amber', `${f.ad} %${String(f.degisim_yuzde).replace('.', ',')} pahalandı`,
-      `Ayda ~${tlYaz(f.aylik_etki)} ek maliyet · tedarikçiyle konuş`, 'ayar']);
-  }
-  if (tarifsiz.length) {
-    m.push(['amber', `${tarifsiz.length} satılan ürünün reçetesi yok`, 'Reçetesini gir; yoksa stoktan düşülmez', 'ayar']);
-  }
-  if (!m.length) return '';
-  return `<section class="kart yapilacaklar">
-    <h2>Yapman gerekenler</h2>
-    ${m.slice(0, 3).map(([renk, baslik, alt, git]) => `<${git ? 'button' : 'div'} class="yapilacak"
-        ${git ? `data-kontrol-git="${esc(git)}"` : ''}>
-      <span class="durum-nokta ${renk}" aria-hidden="true"></span>
-      <span class="kontrol-metin"><b>${esc(baslik)}</b><small>${esc(alt)}</small></span>
-      ${git ? `<span class="kontrol-ok" aria-hidden="true">${simge('ok')}</span>` : ''}</${git ? 'button' : 'div'}>`).join('')}
-  </section>`;
-}
-
 // ---------- Uyarı detayı: "Sütte fark var" → neden? Beklenen, sayılan, fark; sayım tarihleri; hesaba giren kayıtlar ----------
 async function farkDetayEkrani(icerik, sayimId, malzemeId, geri) {
   const r = await rpcVeri('stok_farki', { p_sayim: sayimId });
@@ -556,7 +336,7 @@ async function farkDetayEkrani(icerik, sayimId, malzemeId, geri) {
   const gBul = new Map((girisler ?? []).map((g) => [g.id, g]));
   const kayitlar = (hareket ?? []).filter((h) => Number(h.miktar)).map((h) => ({ ...gBul.get(h.giris_id), miktar: Number(h.miktar) }))
     .sort((a, b) => a.tarih.localeCompare(b.tarih));
-  const TUR = { fatura: 'Fatura', satis: 'Satış', fire: 'Fire' };
+  const TUR = { fatura: 'Fatura', satis: 'Satış', fire: 'Kayıp' };
   const tl = (miktar) => { const t = miktarTl(miktar, x.birim, x.fiyat); return t == null ? '' : tlYaz(t); };
   const satir = (ad, miktar, kalin = false) => `<div class="hesap-satir ${kalin ? 'kalin' : ''}"><span>${ad}</span>
     <span class="rakam">${okunurMiktar(Math.abs(miktar), x.birim)}</span><span class="rakam">${tl(Math.abs(miktar))}</span></div>`;
@@ -570,7 +350,7 @@ async function farkDetayEkrani(icerik, sayimId, malzemeId, geri) {
         ${satir(`Önceki sayım · ${esc(kisaTarih(bas))}`, x.baslangic)}
         ${satir('+ Gelen (faturalar)', x.gelen)}
         ${satir('− Satılan (reçeteyle)', x.satis)}
-        ${satir('− Fire', x.fire)}
+        ${satir('− Kayıtlı kayıp', x.fire)}
         ${satir('= Olması gereken', x.beklenen, true)}
         ${satir(`Sayılan · ${esc(kisaTarih(bit))}`, x.sayilan, true)}
         <div class="hesap-satir sonuc"><span>Fark (${Number(x.fark) < 0 ? 'eksik' : 'fazla'})</span>
@@ -588,45 +368,85 @@ async function farkDetayEkrani(icerik, sayimId, malzemeId, geri) {
   icerik.querySelector('#geri').onclick = geri;
 }
 
+// ---------- Satış günleri: tek tarih tek kayıt (kasa ve patron ortak) ----------
+// Son 14 günün durumu: yüklü / eksik / kapalı. Yüklü günü silip yeniden yükleyebilirsin (tek onay). Eksik gün: yükle ya da "kapalıydı".
+async function satisGunleriEkrani(kutu, { geri, baslik = 'Satış raporu' }) {
+  const gunler = await rpcVeri('satis_gunleri_durumu', { p_gun: 14 });
+  const eksik = gunler.filter((g) => g.durum === 'eksik');
+  const zamanYaz = (z) => new Date(z).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  window.scrollTo(0, 0);
+  kutu.innerHTML = `
+    ${geri ? '<button class="metin-dugme geri" id="geri">← Özet</button>' : ''}
+    <section class="kart">
+      <h2>${esc(baslik)}</h2>
+      <p class="bilgi">${eksik.length ? `<b>${eksik.length} gün eksik.</b> Kasadan "ürün bazında satış" raporunu al ve yükle.`
+        : 'Son 14 günün hepsi tamam.'}</p>
+      <button class="tam" id="yukle">${simge('para')}<span>Satış raporu yükle</span></button>
+    </section>
+    <section class="kart">
+      <h2>Son 14 gün</h2>
+      ${gunler.map((g) => `<div class="gun-satir ${g.durum}">
+        <span class="gun-ad">${esc(kisaTarih(g.tarih))}</span>
+        <small>${g.durum === 'yuklu' ? `${esc(g.yukleyen)} · ${esc(zamanYaz(g.zaman))}` : g.durum === 'kapali' ? `Kapalıydı · ${esc(g.yukleyen)}` : 'Eksik'}</small>
+        ${g.durum === 'eksik'
+          ? `<button class="ikincil kucuk" data-kapali="${esc(g.tarih)}">Kapalıydı</button>`
+          : `<button class="ikincil kucuk" data-sil="${esc(g.tarih)}">Sil</button>`}</div>`).join('')}
+      <p class="mesaj"></p>
+    </section>`;
+  const yenile = () => satisGunleriEkrani(kutu, { geri, baslik }).catch(hataGoster);
+  kutu.querySelector('#geri')?.addEventListener('click', geri);
+  kutu.querySelector('#yukle').onclick = () => satisRaporuEkrani(kutu, { bitti: yenile }).catch(hataGoster);
+  const mesaj = kutu.querySelector('.mesaj');
+  kutu.querySelectorAll('[data-sil]').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm(`${kisaTarih(b.dataset.sil)} satış kaydı silinsin mi? Silinen gün yeniden yüklenebilir; kim sildiği kayıtta kalır.`)) return;
+    b.disabled = true;
+    try { await rpcVeri('satis_gunu_sil', { p_tarih: b.dataset.sil }); yenile(); }
+    catch (err) { b.disabled = false; mesaj.className = 'mesaj hata'; mesaj.textContent = hataMetni(err); }
+  }));
+  kutu.querySelectorAll('[data-kapali]').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm(`${kisaTarih(b.dataset.kapali)} günü kapalıydı, satış yok. Onaylıyor musun?`)) return;
+    b.disabled = true;
+    try { await rpcVeri('satis_gunu_kapali', { p_tarih: b.dataset.kapali }); yenile(); }
+    catch (err) { b.disabled = false; mesaj.className = 'mesaj hata'; mesaj.textContent = hataMetni(err); }
+  }));
+}
+
+// KASA: tek iş satış raporu yüklemek. Stok, fark, fiyat, kayıp yok (sunucuda da kapalı).
+async function kasaEkrani(user, uye) {
+  app.innerHTML = `<div class="selam"><small>${esc(bugunYazisi())} · ${esc(uye.mekanlar.ad)}</small>
+      <h1>Merhaba, ${esc((uye.ad || '').split(' ')[0])}</h1></div><div id="kasa-icerik"></div>`;
+  await satisGunleriEkrani(app.querySelector('#kasa-icerik'), { baslik: 'Satış raporu' });
+}
+
+// ---------- Özet: patron 30 saniyede şunu anlar: bu hafta kaç TL kayıp, ne kadarı kayıtlı, ne kadarı açıklanamıyor ----------
 async function ozetSekmesi(icerik) {
-  // Yeni işlevler (sql/21, 22) sunucuda yoksa ilgili kart görünmez; Özet yine açılır.
   const yoksa = (deger) => (e) => { console.warn('Özet verisi alınamadı:', e); return deger; };
-  const [trend, eksikler, stok, gorevler, kontrol, fiyatlar, fiyatKontrol, satisBekleyen, tarifsiz] = await Promise.all([
-    rpcVeri('acik_trendi', { p_adet: 8 }), rpcVeri('eksik_belge_ozeti'), rpcVeri('stok_durumu'),
-    rpcVeri('teslimat_gorevleri').catch(yoksa([])), rpcVeri('gunluk_kontrol').catch(yoksa(null)),
-    rpcVeri('fiyat_degisimleri').catch(yoksa([])), rpcVeri('fiyat_kontrolleri').catch(yoksa([])),
-    bekleyenSatisRaporlari().catch(yoksa([])), rpcVeri('tarifsiz_satislar').catch(yoksa([]))]);
-  const [ayar, sonSatis] = await Promise.all([mekanAyarlari(), sonSatisYukleme().catch(() => null)]);
-  const esik = Number(ayar.fark_esigi) / 100;
-  donemDurumlari(trend, ayar);
-  const [son] = trend;
-  const fd = son ? farkDurumu(trend, ayar.fark_esigi, ayar.fark_siniri_tl) : null;
-  const sayilmis = stok.malzemeler.some((m) => m.sayim_tarih);
-  const sayimEski = son ? sayimGecikti(son.bitis, stok.tarih, ayar.sayim_sikligi) : false;
-  const talep = son ? await rpcVeri('sayim_talebi').catch(() => null) : null;
-  const tahminVar = gunTahminiVar(sonSatis, stok.tarih);
-  const raporsuzGun = sonSatis ? gunFarki(stok.tarih, String(sonSatis).slice(0, 10))
-    : kontrol?.son_sayim ? gunFarki(stok.tarih, kontrol.son_sayim) : null;
+  const [o, gunler, fiyatlar, talep, ayar, uyeListe] = await Promise.all([
+    rpcVeri('kayip_ozeti'), rpcVeri('satis_gunleri_durumu', { p_gun: 14 }).catch(yoksa([])),
+    rpcVeri('fiyat_degisimleri').catch(yoksa([])), rpcVeri('sayim_talebi').catch(yoksa(null)),
+    mekanAyarlari(), sb.from('uyeler').select('rol')]);
+  const kasaVar = (uyeListe.data ?? []).some((u) => u.rol === 'kasa');
+  const bugun = bugunStr();
+  const sayimEski = sayimGecikti(o.son_sayim, bugun, ayar.sayim_sikligi);
+  const eksikGun = o.durum === 'satis_eksik' ? o.eksik_gunler : gunler.filter((g) => g.durum === 'eksik').map((g) => g.tarih);
+  const yon = oranYonu(o.kayit_orani, o.onceki_oran);
 
   let ust;
-  if (son) {
-    ust = durumKarti({ son, fd, sayimEski, stok, talep, esik });
-  } else {
-    // Yeni mekan: stok farkı ikinci sayımdan sonra çıkar; o zamana kadar kurulum adımları gösterilir.
+  if (o.durum === 'sayim_yok' || o.durum === 'ilk_sayim') {
     const [mr, ur, uyr] = await Promise.all([
       sb.from('malzemeler').select('id', { count: 'exact', head: true }).eq('aktif', true),
       sb.from('tarif_kalemleri').select('urun_id', { count: 'exact', head: true }),
       sb.from('uyeler').select('user_id', { count: 'exact', head: true }).eq('rol', 'barista')]);
+    const ilk = o.durum === 'ilk_sayim';
     const adimlar = [
       [mr.count > 0, 'Malzemeleri gir', 'Kahve, süt, bardak… ve kg / litre / adet fiyatı', 'malzeme'],
       [ur.count > 0, 'Ürün tariflerini gir', 'Latte = 18 g kahve + 220 ml süt + 1 bardak', 'urun'],
       [uyr.count > 0, 'Baristayı davet et', 'Mekan ayarlarındaki davet kodunu ver', 'mekan'],
-      [sayilmis, 'İlk sayım', 'Barista "Haftalık sayım" ile yapar; ikinci sayımda ilk stok farkı çıkar', null],
+      [ilk, 'İlk sayım', 'Barista "Sayım" ile yapar; ikinci sayımda ilk kayıp rakamı çıkar', null],
     ];
     ust = `<section class="kart ozet-durum normal">
-      <h2 class="durum-baslik">${sayilmis ? 'İlk sayım yapıldı' : 'Henüz sayım yok'}</h2>
-      <p class="durum-alt">${sayilmis ? 'Stok farkı bir sonraki sayımdan sonra burada görünür.'
-        : 'Aşağıdaki adımlar bitince takip başlar.'}</p></section>
+      <h2 class="durum-baslik">${ilk ? 'İlk sayım yapıldı' : 'Henüz sayım yok'}</h2>
+      <p class="durum-alt">${ilk ? 'Kayıp rakamı bir sonraki sayımdan sonra burada görünür.' : 'Aşağıdaki adımlar bitince takip başlar.'}</p></section>
       ${adimlar.every(([tamam]) => tamam) ? '' : `<section class="kart"><h2>İlk adımlar</h2>
         ${adimlar.map(([tamam, ad, alt, git]) => `<div class="adim ${tamam ? 'bitti' : ''}">
           <span class="adim-isaret" aria-hidden="true">${tamam ? '✓' : ''}</span>
@@ -634,52 +454,58 @@ async function ozetSekmesi(icerik) {
           ${!tamam && git ? `<button class="ikincil kucuk" data-ayar-git="${git}">Aç</button>` : ''}
           <span class="gizli">${tamam ? 'tamamlandı' : 'bekliyor'}</span></div>`).join('')}
       </section>`}`;
+  } else {
+    const donem = esc(donemYaz(o.baslangic, o.bitis));
+    const parca = `zayi ${tlYaz(o.zayi)} · ikram ${tlYaz(o.ikram)} · kırılan ${tlYaz(o.kirilan)}`;
+    if (o.durum === 'satis_eksik') {
+      ust = `<section class="kart ozet-durum amber">
+        <h2 class="durum-baslik">Fark hesaplanamıyor</h2>
+        <p class="durum-cumle">${esc(eksikGunCumlesi(o.eksik_gunler, kasaVar))}</p>
+        <p class="durum-alt">${donem} · kayıtlı kayıp ${tlYaz(o.kayitli)} (${parca})</p>
+        <button class="durum-dugme" data-satis-gunleri>Satış günlerine bak</button></section>`;
+    } else {
+      const kay = Number(o.kayitli), ac = Number(o.aciklanamayan), top = Math.max(kay + ac, 0.01);
+      const yonSimge = yon === 'yukari' ? ' <span class="oran-yon iyi" aria-label="geçen haftadan iyi">↑</span>'
+        : yon === 'asagi' ? ' <span class="oran-yon kotu" aria-label="geçen haftadan kötü">↓</span>' : '';
+      ust = `<section class="kart ozet-durum ${ac > 0 && kay / top < 0.5 ? 'amber' : 'normal'}">
+        <h2 class="durum-baslik">${esc(kayipCumlesi(o))}</h2>
+        <div class="kayip-cubuk" role="img" aria-label="Kayıtlı ${tlYaz(kay)}, açıklanamayan ${tlYaz(ac)}">
+          <span class="kb-ok" style="flex:${kay}"></span><span class="kb-acik" style="flex:${ac}"></span></div>
+        <p class="durum-alt">${tlYaz(kay)} kayıtlı (${parca}) · ${tlYaz(ac)} açıklanamayan</p>
+        ${o.kayit_orani != null ? `<p class="kayit-orani">Kayıt oranı %${o.kayit_orani}${yonSimge}</p>` : ''}
+        <p class="durum-alt">${donem}</p></section>
+        ${ac > 0 ? `<details class="kart aciklanamayan-detay" id="ac-detay"><summary>Açıklanamayan fark · ${tlYaz(ac)}</summary>
+          <p class="bilgi kucuk-yazi">Fark dükkana gösterilir, kişiye bağlanmaz.</p>
+          <div id="ac-icerik"><p class="mesaj">Yükleniyor…</p></div></details>` : ''}`;
+    }
   }
-  // Fark nereden: en çok 3 malzeme, 10 TL altı gizli; dokununca hesabı açılır.
-  // Satış raporu eksik dönemde gösterilmez: satılanlar fark gibi görünür, kaynak listesi yanıltır.
-  const kaynaklar = son && !satisEksik(son) ? (son.en_cok_acik ?? []).filter((x) => Math.abs(Number(x.fark_tl)) >= 10).slice(0, 3) : [];
 
-  icerik.innerHTML = `
-    ${ust}
-    ${yapilacaklarKarti({ kontrol, fiyatlar, eksik: eksikler?.[0], son, fd, stok, sayimEski, esik, tahminVar, raporsuzGun, satisBekleyen, tarifsiz })}
-    ${teslimatKarti(gorevler ?? [])}
-    ${fiyatKontrolKarti(fiyatKontrol)}
-    ${kontrol ? '' : bekleyenUyarisi(eksikler?.[0])}
-    ${kaynaklar.length ? `<section class="kart">
-      <h2>Fark nereden</h2>
-      <p class="bilgi kucuk-yazi">${esc(donemYaz(son.baslangic, son.bitis))}${sayimEski ? ' · eski dönem' : ''}</p>
-      ${kaynaklar.map((x) => `<button class="kaynak-satir" data-kontrol-git="fark:${esc(son.sayim_id)}:${esc(x.malzeme_id)}">
-        <span class="ad">${acikDurumu(x, esik) === 'buyuk' ? '<span class="durum-nokta kirmizi" aria-label="eşiğin üstünde"></span>' : ''}${esc(x.ad)}
-          <small>${okunurMiktar(Math.abs(x.fark), x.birim)} eksik</small></span>
-        <b class="rakam">${kayipYaz(x.fark_tl)}</b><span class="kontrol-ok" aria-hidden="true">${simge('ok')}</span></button>`).join('')}
-      <button class="metin-dugme" data-git="rapor" data-sayim="${esc(son.sayim_id)}">Haftanın raporu →</button>
-    </section>` : ''}
-    <p class="ekip-dip">Faturaların ve hesapların CoffeeStock ekibinin kontrolünde.</p>`;
-  icerik.querySelector('#sayim-iste')?.addEventListener('click', async (e) => {
-    e.target.disabled = true;
-    try { await rpcVeri('sayim_iste'); ozetSekmesi(icerik); } catch (err) { e.target.disabled = false; hataGoster(err); }
-  });
+  // En fazla 3 iş: satış raporu eksik · sayım iste · tedarikçi zammı
+  const isler = [];
+  if (eksikGun.length) isler.push(['amber', eksikGunCumlesi(eksikGun, kasaVar), kasaVar ? 'Kasa yükleyecek; istersen sen de yükleyebilirsin' : 'Raporu yükle', 'satis']);
+  if (sayimEski) {
+    const acik = talep && talep.durum !== 'tamamlandi';
+    isler.push(['amber', `${gunFarki(bugun, o.son_sayim)} gündür sayım yapılmadı`, acik ? TALEP_YAZI[talep.durum] : 'Barista sayım yapsın', acik ? null : 'sayim-iste']);
+  }
+  for (const f of (fiyatlar ?? []).filter((x) => x.uyari).slice(0, 1)) {
+    isler.push(['amber', `${f.ad} %${String(f.degisim_yuzde).replace('.', ',')} pahalandı`, `Ayda ~${tlYaz(f.aylik_etki)} ek maliyet · tedarikçiyle konuş`, null]);
+  }
+  const islerHtml = isler.length ? `<section class="kart yapilacaklar"><h2>Yapman gerekenler</h2>
+    ${isler.slice(0, 3).map(([renk, baslik, alt, git]) => `<${git ? 'button' : 'div'} class="yapilacak" ${git ? `data-is-git="${git}"` : ''}>
+      <span class="durum-nokta ${renk}" aria-hidden="true"></span>
+      <span class="kontrol-metin"><b>${esc(baslik)}</b><small>${esc(alt)}</small></span>
+      ${git ? `<span class="kontrol-ok" aria-hidden="true">${simge('ok')}</span>` : ''}</${git ? 'button' : 'div'}>`).join('')}</section>` : '';
+
+  icerik.innerHTML = `${ust}${islerHtml}`;
   sayacBaslat(icerik);
-  teslimatKartiBagla(icerik, () => ozetSekmesi(icerik));
-  fiyatKontrolKartiBagla(icerik, () => ozetSekmesi(icerik));
-  icerik.querySelectorAll('[data-kontrol-git]').forEach((b) => b.addEventListener('click', () => {
-    const git = b.dataset.kontrolGit;
-    if (git === 'satis' || git.startsWith('satis:')) {
-      const belge = satisBekleyen.find((x) => x.id === git.slice(6)) ?? null;
-      window.scrollTo(0, 0);
-      satisRaporuEkrani(icerik, { belge, bitti: () => ozetSekmesi(icerik) }).catch(hataGoster);
-      return;
+  const satisaGit = () => satisGunleriEkrani(icerik, { geri: () => ozetSekmesi(icerik), baslik: 'Satış raporu' }).catch(hataGoster);
+  icerik.querySelectorAll('[data-satis-gunleri]').forEach((b) => b.addEventListener('click', satisaGit));
+  icerik.querySelectorAll('[data-is-git]').forEach((b) => b.addEventListener('click', async () => {
+    if (b.dataset.isGit === 'satis') return satisaGit();
+    if (b.dataset.isGit === 'sayim-iste') {
+      b.disabled = true;
+      try { await rpcVeri('sayim_iste'); ozetSekmesi(icerik); } catch (err) { b.disabled = false; hataGoster(err); }
     }
-    if (git.startsWith('#')) { icerik.querySelector(git)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-    if (git.startsWith('fark:')) {
-      const [, sayim, malzeme] = git.split(':');
-      farkDetayEkrani(icerik, sayim, malzeme, () => ozetSekmesi(icerik)).catch(hataGoster);
-      return;
-    }
-    aktifSekme = git;
-    if (git === 'ayar') ayarSekme = b.querySelector('b')?.textContent.includes('stoktan düşülmedi') ? 'urun' : 'malzeme';
-    window.scrollTo(0, 0);
-    goster();
   }));
   icerik.querySelectorAll('[data-ayar-git]').forEach((b) => b.addEventListener('click', () => {
     aktifSekme = 'ayar';
@@ -687,12 +513,26 @@ async function ozetSekmesi(icerik) {
     window.scrollTo(0, 0);
     goster();
   }));
-  icerik.querySelectorAll('[data-git]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.sayim) secilenSayim = b.dataset.sayim;
-    aktifSekme = b.dataset.git;
-    window.scrollTo(0, 0);
-    goster();
-  }));
+  // Açıklanamayan farka dokununca: malzeme bazında dağılım + hesaba giren kayıtlar (ilk açılışta yüklenir)
+  const det = icerik.querySelector('#ac-detay');
+  det?.addEventListener('toggle', async () => {
+    if (!det.open || det.dataset.yuklendi) return;
+    det.dataset.yuklendi = '1';
+    const kutu = det.querySelector('#ac-icerik');
+    try {
+      const kayitlar = await rpcVeri('kayip_kayitlari', { p_bas: o.baslangic, p_bit: o.bitis });
+      const NEDEN = { zayi: 'Zayi', ikram: 'İkram', kirilan: 'Kırılan' };
+      kutu.innerHTML = `${o.malzemeler.map((x) => `<button class="kaynak-satir" data-fark="${esc(x.malzeme_id)}">
+          <span class="ad">${esc(x.ad)}<small>${okunurMiktar(Math.abs(x.fark), x.birim)} eksik</small></span>
+          <b class="rakam">${kayipYaz(x.fark_tl)}</b><span class="kontrol-ok" aria-hidden="true">${simge('ok')}</span></button>`).join('')}
+        <h3>Hesaba giren kayıtlar</h3>
+        ${kayitlar.length ? kayitlar.map((k) => `<div class="hesap-satir"><span>${esc(kisaTarih(k.tarih))} · ${NEDEN[k.neden]} · ${esc(k.ad)}
+          <small>${esc(k.giren_ad)}</small></span><span class="rakam">${okunurMiktar(k.miktar, k.birim)}</span><span class="rakam">${tlYaz(k.tl)}</span></div>`).join('')
+          : '<p class="bilgi kucuk-yazi">Bu dönemde kayıp girilmemiş.</p>'}`;
+      kutu.querySelectorAll('[data-fark]').forEach((b) => b.addEventListener('click', () =>
+        farkDetayEkrani(icerik, o.sayim_id, b.dataset.fark, () => ozetSekmesi(icerik)).catch(hataGoster)));
+    } catch (err) { kutu.innerHTML = `<p class="mesaj hata">${esc(hataMetni(err))}</p>`; }
+  });
 }
 
 // ---------- Stok: şu an elde ne var (son sayım + sonraki hareketler) ----------
@@ -707,19 +547,14 @@ function stokGuveni(m, bugun, faturaBekliyor) {
 }
 
 async function stokSekmesi(icerik) {
-  const [r, eksikler, fk, sonSatis] = await Promise.all([rpcVeri('stok_durumu'), rpcVeri('eksik_belge_ozeti'),
-    rpcVeri('fiyat_kontrolleri').catch(() => []), sonSatisYukleme().catch(() => null)]);
+  const [r, eksikler, sonSatis] = await Promise.all([rpcVeri('stok_durumu'), rpcVeri('eksik_belge_ozeti'),
+    sonSatisYukleme().catch(() => null)]);
   const faturaBekliyor = Number(eksikler?.[0]?.bekleyen_fatura) > 0;
   // Satış raporu son 3 günde yüklenmediyse kullanım bilinmez: gün tahmini yapılmaz, yalnız eldeki miktar.
   const tahminVar = gunTahminiVar(sonSatis, r.tarih);
   if (!tahminVar) r.malzemeler.forEach((m) => { m.yeter_gun = null; });
   const sayilan = r.malzemeler.filter((m) => m.simdi != null);
   const sayilmayan = r.malzemeler.filter((m) => m.simdi == null);
-  const deger = sayilan.reduce((t, m) => t + Number(m.deger_tl || 0), 0);
-  // Fiyatı doğrulanmayan malzemenin değeri son onaylı fiyatla (tahmini); onaylı fiyatı hiç olmayan değere girmez.
-  const kontrolde = new Set((fk ?? []).map((x) => x.malzeme_id));
-  const tahminiDeger = sayilan.filter((m) => kontrolde.has(m.malzeme_id) && Number(m.fiyat) > 0).length;
-  const fiyatsiz = sayilan.filter((m) => !(Number(m.fiyat) > 0) && Number(m.simdi) > 0);
   const azSayi = sayilan.filter((m) => yeterDurumu(m.yeter_gun) === 'az').length;
   // Tek satır: solda ad, sağda miktar + gün. Ayrıntı (son sayım, kullanım, açıklama) satıra dokununca açılır.
   const satir = (m) => {
@@ -751,13 +586,7 @@ async function stokSekmesi(icerik) {
     ? `son satış raporu ${gunFarki(r.tarih, String(sonSatis).slice(0, 10))} gün önce yüklendi` : 'henüz satış raporu yüklenmedi'}.
     Rapor yüklenince kaç gün yeteceği görünür.</p>`;
   icerik.innerHTML = `
-    <section class="kart kahraman">
-      <div class="etiket">Elde olan malın değeri</div>
-      <div class="buyuk-rakam">${sayilan.length ? `${tahminiDeger ? '≈ ' : ''}${tlYaz(deger)}` : '—'}</div>
-      ${fiyatsiz.length ? `<p class="bilgi kucuk-yazi">Fiyatı olmadığı için değere girmeyenler: ${fiyatsiz.map((m) => esc(m.ad)).join(', ')}.</p>` : ''}
-      <p class="bilgi kucuk-yazi">${sayilan.length ? `${sayilan.length} malzeme${azSayi
-        ? ` · <span class="uyari">${azSayi} tanesi 2 günden az yeter</span>` : ''}` : ''}</p>
-    </section>
+    ${sayilan.length ? `<p class="stok-ozet">${sayilan.length} malzeme${azSayi ? ` · <span class="uyari">${azSayi} tanesi 2 günden az yeter</span>` : ''}</p>` : ''}
     ${sayilan.length ? `<section class="kart liste-kart">${sayilan.map(satir).join('')}${tahminNotu}</section>` : ''}
     ${sayilmayan.length ? `<section class="kart"><h2>Henüz sayılmayanlar (${sayilmayan.length})</h2>
       <p class="bilgi">Elde ne kadar olduğu ilk sayımdan sonra görünür: ${sayilmayan.map((m) => esc(m.ad)).join(', ')}.</p></section>` : ''}`;
@@ -766,242 +595,21 @@ async function stokSekmesi(icerik) {
 // ---------- Stok farkı: iki sayım arasında beklenen ve sayılan stok (yalnız patron) ----------
 let secilenSayim = null;   // Raporda seçili sayım (yoksa en son)
 
-async function stokFarkiSekmesi(icerik) {
-  const [r, trend, fk, stok] = await Promise.all([rpcVeri('stok_farki', { p_sayim: secilenSayim }), rpcVeri('acik_trendi', { p_adet: 8 }),
-    rpcVeri('fiyat_kontrolleri').catch(() => []), rpcVeri('stok_durumu').catch(() => null)]);
-  // Fiyatı doğrulanmayan malzeme: miktar farkı normal, TL son onaylı fiyatla "tahmini".
-  const kontrolde = new Set((fk ?? []).map((x) => x.malzeme_id));
-  if (r.durum === 'sayim_yok') {
-    icerik.innerHTML = `<div class="kart"><h2>Haftalık rapor</h2>
-      <p class="bilgi">Henüz sayım yok. Rapor iki haftalık sayım arasında hesaplanır: ilk sayım başlangıç olur,
-        ikinci sayımda her malzemenin stok farkı görünür.</p></div>`;
-    return;
-  }
-  const ayar = await mekanAyarlari();
-  const esik = Number(ayar.fark_esigi) / 100;
-  donemDurumlari(trend, ayar);
-  const fdR = farkDurumu(trend, ayar.fark_esigi, ayar.fark_siniri_tl);
-  const normalCizgi = fdR?.mod === 'normal' ? fdR.normal : null;
-  const tamam = r.satirlar.filter((x) => x.durum === 'tamam');
-  // Seçili dönemin satış raporu eksikse stok farkı yargılanmaz (satılanlar fark görünür): renk yok, "Fark nereden" yok.
-  const secDonem = trend.find((t) => t.sayim_id === r.sayim_id);
-  const eksikSatis = satisEksik(secDonem);
-  const ilk = r.satirlar.filter((x) => x.durum === 'ilk_sayim');
-  const sayilmadi = r.satirlar.filter((x) => x.durum === 'sayilmadi');
-  tamam.forEach((x) => { x.renk = eksikSatis ? 'normal' : acikDurumu(x, esik); x.tahmini = x.fark_tl != null && kontrolde.has(x.malzeme_id); });
-  // Onaylı fiyatı hiç olmayan: TL toplamına girmez, ayrı listelenir (miktar farkı yine hesaplanır).
-  const fiyatsiz = tamam.filter((x) => x.fark_tl == null && Number(x.fark) !== 0);
-  const tahminiSayi = tamam.filter((x) => x.tahmini).length;
-  const buyukSayi = tamam.filter((x) => x.renk === 'buyuk').length;
-  const tlHucre = (miktar, x) => {
-    const t = miktarTl(miktar, x.birim, x.fiyat);
-    return t == null ? '—' : tlYaz(t);
-  };
-  const DURUM_YAZI = { buyuk: 'Normalden yüksek fark', normal: 'Normal', fazla: 'Fazla çıktı' };
-  const satir = (x) => {
-    const kullanilan = Number(x.satis) + Number(x.fire);
-    return `
-    <details class="rapor-satir ${x.renk}" ${x.renk === 'buyuk' ? 'open' : ''}>
-      <summary>
-        <span class="ad"><b>${esc(x.ad)}</b>${x.renk === 'normal' ? '' : `<small><span class="nokta"></span>${DURUM_YAZI[x.renk]}${acikOrani(x)
-          ? ` · kullanılanın ${acikOrani(x)} kadarı` : ''}</small>`}</span>
-        <span class="deger"><b>${x.fark_tl != null ? `${x.tahmini ? '≈ ' : ''}${kayipYaz(x.fark_tl)}` : 'fiyat yok'}</b>
-          ${x.tahmini ? '<small class="guven tahmin">Tahmini</small>' : ''}
-          <small>${okunurMiktar(Math.abs(x.fark), x.birim)} ${Number(x.fark) < 0 ? 'eksik' : 'fazla'}</small></span>
-      </summary>
-      <table class="tablo rapor-tablo">
-        <thead><tr><th></th><th>Miktar</th><th>TL</th></tr></thead>
-        <tbody>
-        <tr><td>Önceki sayım <small>${esc(kisaTarih(x.baslangic_tarih))}</small></td><td>${okunurMiktar(x.baslangic, x.birim)}</td><td>${tlHucre(x.baslangic, x)}</td></tr>
-        <tr><td>+ Gelen <small>faturalar</small></td><td>${okunurMiktar(x.gelen, x.birim)}</td><td>${tlHucre(x.gelen, x)}</td></tr>
-        <tr><td>− Kullanılan <small>satışlar, tarifle</small></td><td>${okunurMiktar(x.satis, x.birim)}</td><td>${tlHucre(x.satis, x)}</td></tr>
-        <tr><td>− Fire</td><td>${okunurMiktar(x.fire, x.birim)}</td><td>${tlHucre(x.fire, x)}</td></tr>
-        <tr class="ara"><td>= Olması gereken</td><td>${okunurMiktar(x.beklenen, x.birim)}</td><td>${tlHucre(x.beklenen, x)}</td></tr>
-        <tr><td>Sayılan</td><td>${okunurMiktar(x.sayilan, x.birim)}</td><td>${tlHucre(x.sayilan, x)}</td></tr>
-        <tr class="sonuc"><td>Fark (${Number(x.fark) < 0 ? 'eksik' : 'fazla'})</td><td>${okunurMiktar(Math.abs(x.fark), x.birim)}</td>
-          <td>${x.fark_tl != null ? kayipYaz(x.fark_tl) : '—'}</td></tr>
-        </tbody>
-      </table>
-      ${!kullanilan && Number(x.fark) < 0 ? '<p class="bilgi kucuk-yazi">Bu dönemde satış raporu ya da fire girilmemiş; fark eksik kayıttan olabilir.</p>' : ''}
-    </details>`;
-  };
-  const donem = r.baslangic ? donemYaz(r.baslangic, r.bitis) : kisaTarih(r.bitis);
-  // En son sayım seçiliyse: o sayımdan bugüne ne geldi, ne kullanıldı, elde ne var (sayım beklemeden görünür).
-  const sonSayimSecili = r.sayimlar?.[0]?.id === r.sayim_id;
-  const hareketli = sonSayimSecili && stok ? stok.malzemeler.filter((m) => m.simdi != null) : [];
-  const topla = (f) => hareketli.reduce((t, m) => t + (f(m) ?? 0), 0);
-  const gelenTl = topla((m) => miktarTl(m.gelen, m.birim, m.fiyat));
-  const fireTl = topla((m) => miktarTl(m.fire, m.birim, m.fiyat));
-  const eldeTl = topla((m) => Number(m.deger_tl) || 0);
-  const bugundenBeri = hareketli.length ? `
-      <div class="uc-rakam">
-        <div><div class="etiket">Gelen mal</div><div class="orta-rakam">${tlYaz(gelenTl)}</div></div>
-        <div><div class="etiket">Fire</div><div class="orta-rakam ${fireTl > 0 ? 'uyari' : ''}">${tlYaz(fireTl)}</div></div>
-        <div><div class="etiket">Elde (tahmini)</div><div class="orta-rakam">${tlYaz(eldeTl)}</div></div>
-      </div>` : '';
-  const yaklasik = tahminiSayi ? '≈ ' : '';
-  const ozet = tamam.length && eksikSatis ? `
-      <div class="durum-kart sari"><b>Satış raporu eksik, stok farkı hesaplanamıyor</b>
-        <span>${satisGunYazi(secDonem.gun, Number(secDonem.satis_gun))}. Satılanlar fark gibi görünür; rapor yüklenince hesap yenilenir.</span></div>`
-    : tamam.length ? `
-      <div class="iki-rakam">
-        <div><div class="etiket">Stok farkı</div><div class="buyuk-rakam ${buyukSayi ? 'uyari' : 'iyi'}">${yaklasik}${kayipYaz(r.toplam_acik_tl)}</div></div>
-        <div><div class="etiket">Fazla çıkan</div><div class="buyuk-rakam soluk">${yaklasik}${tlYaz(r.toplam_fazla_tl)}</div></div>
-      </div>
-      <p class="durum-yazi ${buyukSayi ? 'uyari' : 'iyi'}">${buyukSayi ? `${buyukSayi} malzemede fark normalden yüksek.` : 'Tüm malzemeler normal sınırda.'}</p>`
-    : '<p class="bilgi">Bu, ilk sayım. Stok farkı bir sonraki haftalık sayımda görünür.</p>';
-  // Satış eksikse sunucunun "satış raporu yüklenmemiş" uyarısı üstteki kutuyla aynı şeyi söyler: tekrarlanmaz.
-  if (eksikSatis) r.uyarilar = r.uyarilar.filter((u) => !/satış raporu/i.test(u));
-  const uyariKutusu = r.uyarilar.length ? `<div class="durum-kart sari">${r.uyarilar.map((u) => `<span>${esc(u.replace('açık küçülebilir', 'fark küçülebilir').replace('kayıp gibi görünüyor', 'stok farkı gibi görünüyor'))}</span>`).join('')}</div>` : '';
-  // Ekranda yalnız en çok açık verenler; geri kalanı "Raporu aç" ile açılan belgede.
-  const enCok = tamam.filter((x) => Number(x.fark_tl) < 0).sort((a, b) => Number(a.fark_tl) - Number(b.fark_tl)).slice(0, 3);
-
-  icerik.innerHTML = `
-    <section class="kart kahraman">
-      <div class="donem-sec">
-        <label for="sayim-sec">Hafta</label>
-        <select id="sayim-sec">${r.sayimlar.map((s, i) => {
-          // Dönem adı trendden (son 8 hafta); daha eskisi ya da aynı güne ikinci sayım tarihiyle yazılır.
-          const d = trend.find((t) => t.sayim_id === s.id);
-          const ilkSayim = i === r.sayimlar.length - 1 && r.sayimlar.length < 26;
-          return `<option value="${esc(s.id)}" ${s.id === r.sayim_id ? 'selected' : ''}>${d ? esc(donemYaz(d.baslangic, d.bitis))
-            : `${esc(kisaTarih(s.tarih))} ${s.genis === false ? 'günlük sayım (tek malzeme)' : 'sayımı'}${ilkSayim ? ' (ilk sayım)' : ''}`}</option>`;
-        }).join('')}</select>
-      </div>
-      ${ozet}
-      ${uyariKutusu}
-    </section>
-    ${tamam.length && !eksikSatis ? `<section class="kart">
-      <h2>Fark nereden</h2>
-      ${enCok.length ? enCok.map((x) => `<div class="cizgili-satir ${x.renk}"><span><span class="nokta ${x.renk}"></span>${esc(x.ad)}</span>
-        <b class="${x.renk === 'buyuk' ? 'uyari' : ''}">${x.tahmini ? '≈ ' : ''}${kayipYaz(x.fark_tl)}</b></div>`).join('')
-        : '<p class="bilgi">Bu dönemde eksik çıkan yok.</p>'}
-    </section>` : ''}
-    ${trend.length > 1 ? `<section class="kart"><h2>Haftalara göre stok farkı</h2>
-      ${trendSvg(trend.slice(0, 6), { normal: normalCizgi })}
-      <p class="bilgi kucuk-yazi">${normalCizgi != null ? `Kesik çizgi: normal seviye (~${yaklasikTl(normalCizgi)}, son dönemlerin ortası). Bunun 1,5 katı sorun sayılır.`
-        : `Normal seviye için henüz yeterli geçmiş yok. Eşik: kullanımın %${String(ayar.fark_esigi).replace('.', ',')}'${yuzdeEki(String(ayar.fark_esigi))}. Fark bundan büyükse sorun sayılır.`}
-        Haftalık fark ${tlYaz(Number(ayar.fark_siniri_tl))} sınırını aşarsa da sorun sayılır.</p></section>` : ''}
-    <button class="dev tam" id="belge-ac">📄 Raporu aç</button>
-    <p class="bilgi kucuk-yazi ortala">Bütün malzemeler ve grafik · PDF ya da Excel</p>`;
-
-  // Rapor belgesi: kâğıt görünümlü, tek sütun; telefondan PDF olarak kaydedilir / yazdırılır.
-  const belgeHtml = () => `
-    <header class="belge-bas">
-      <div class="belge-mekan">${esc(mekanAdi)}</div>
-      <h1>Haftalık stok raporu</h1>
-      <div class="belge-donem">${esc(donem)}</div>
-    </header>
-    ${ozet}
-    ${uyariKutusu}
-    ${tamam.length ? `
-    <h2>Malzemeler</h2>
-    <p class="bilgi kucuk-yazi"><span class="nokta buyuk"></span>Kırmızı: fark normalden yüksek.
-      <span class="nokta fazla"></span>Sarı: olması gerekenden fazla sayıldı. Hesabı görmek için malzemeye dokun.</p>
-    <div class="belge-liste">${tamam.filter((x) => Number(x.fark) !== 0)
-      .sort((a, b) => Number(a.fark_tl ?? 0) - Number(b.fark_tl ?? 0)).map(satir).join('')}</div>
-    ${tamam.some((x) => Number(x.fark) === 0) ? `<p class="bilgi kucuk-yazi">Farkı olmayanlar: ${tamam.filter((x) => Number(x.fark) === 0)
-      .map((x) => esc(x.ad)).join(', ')}.</p>` : ''}` : ''}
-    ${tahminiSayi ? `<p class="bilgi kucuk-yazi">≈ ${tahminiSayi} malzemenin fiyatı doğrulanmadı; TL'si son onaylı fiyatla tahmini.</p>` : ''}
-    ${fiyatsiz.length ? `<h2>TL toplamına girmeyenler</h2>
-      <p class="bilgi kucuk-yazi">Onaylı fiyatı olmadığı için TL'ye çevrilmedi. Miktar farkı:</p>
-      ${fiyatsiz.map((x) => `<div class="cizgili-satir"><span>${esc(x.ad)}</span>
-        <span>${okunurMiktar(Math.abs(x.fark), x.birim)} ${Number(x.fark) < 0 ? "eksik" : "fazla"}</span></div>`).join('')}` : ''}
-    ${bugundenBeri ? `<h2>${esc(kisaTarih(r.bitis))} sayımından bu yana</h2>${bugundenBeri}
-      <table class="tablo rapor-tablo">
-        <thead><tr><th>Malzeme</th><th>Gelen</th><th>Kullanılan</th><th>Elde</th></tr></thead>
-        <tbody>${hareketli.map((m) => `<tr><td>${esc(m.ad)}</td>
-          <td>${Number(m.gelen) ? okunurMiktar(m.gelen, m.birim) : '—'}</td>
-          <td>${Number(m.satis) + Number(m.fire) ? okunurMiktar(Number(m.satis) + Number(m.fire), m.birim) : '—'}</td>
-          <td><b>${okunurMiktar(Math.max(0, m.simdi), m.birim)}</b></td></tr>`).join('')}</tbody>
-      </table>
-      <p class="bilgi kucuk-yazi">Kullanılan: satış + fire. "Elde" sayım + gelen − kullanılan; bir sonraki sayımda kesinleşir.</p>` : ''}
-    ${ilk.length ? `<h2>${tamam.length ? 'İlk kez sayılanlar' : `${esc(kisaTarih(r.bitis))} sayımı`}</h2>
-      <table class="tablo rapor-tablo">
-        <thead><tr><th>Malzeme</th><th>Sayılan</th><th>TL</th></tr></thead>
-        <tbody>${ilk.map((x) => `<tr><td>${esc(x.ad)}</td><td>${okunurMiktar(x.sayilan, x.birim)}</td><td>${tlHucre(x.sayilan, x)}</td></tr>`).join('')}</tbody>
-      </table>
-      ${tamam.length ? '<p class="bilgi kucuk-yazi">Bunların stok farkı bir sonraki sayımda çıkar.</p>' : ''}` : ''}
-    ${sayilmadi.length ? `<h2>Bu sayımda sayılmayanlar</h2><p>${sayilmadi.map((x) => esc(x.ad)).join(', ')}</p>` : ''}
-    ${trend.length > 1 ? `<h2>Haftalara göre stok farkı</h2>${trendSvg(trend, { normal: normalCizgi })}` : ''}
-    <footer class="belge-dip">${r.baslangic ? `${esc(kisaTarih(r.baslangic))} sayımından ${esc(kisaTarih(r.bitis))} sayımına. ` : ''}Sayım
-      günündeki satış, fire ve mal girişleri o haftaya dahil. TL, son 90 günün ortalama alış fiyatıyla.
-      <br>Hazırlandı: ${esc(new Date().toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' }))}</footer>`;
-
-  const excelIndir = () => {
-    // Muhasebeci / ortak için: Excel'de açılan dosya (cihazda üretilir, hiçbir yere gönderilmez).
-    const blob = new Blob([raporCsv(r, mekanAdi)], { type: 'text/csv;charset=utf-8' });
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `stok-raporu-${r.bitis}.csv` });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  };
-
-  const belgeAc = () => {
-    const kaplama = document.createElement('div');
-    kaplama.className = 'belge-kaplama';
-    kaplama.setAttribute('role', 'dialog');
-    kaplama.setAttribute('aria-label', 'Haftalık stok raporu');
-    kaplama.innerHTML = `
-      <div class="belge-ust">
-        <button class="ikincil" id="belge-kapat">← Geri</button>
-        <button id="belge-kaydet">PDF kaydet</button>
-        ${tamam.length ? '<button class="ikincil" id="belge-excel">Excel</button>' : ''}
-      </div>
-      <article class="belge">${belgeHtml()}</article>`;
-    document.body.append(kaplama);
-    document.body.classList.add('belge-acik');
-    const eskiBaslik = document.title;
-    // Kaydedilen PDF'in adı sayfa başlığından gelir.
-    document.title = `Stok raporu ${mekanAdi} ${r.bitis}`;
-    // Yazdırırken tüm hesap dökümleri açık; sonra eski hâline döner.
-    const acik = new Map();
-    const once = () => kaplama.querySelectorAll('details').forEach((d) => { acik.set(d, d.open); d.open = true; });
-    const sonra = () => acik.forEach((v, d) => { d.open = v; });
-    const kapat = () => {
-      kaplama.remove();
-      document.body.classList.remove('belge-acik');
-      document.title = eskiBaslik;
-      window.removeEventListener('beforeprint', once);
-      window.removeEventListener('afterprint', sonra);
-      document.removeEventListener('keydown', tus);
-    };
-    const tus = (e) => { if (e.key === 'Escape') kapat(); };
-    window.addEventListener('beforeprint', once);
-    window.addEventListener('afterprint', sonra);
-    document.addEventListener('keydown', tus);
-    kaplama.querySelector('#belge-kapat').onclick = kapat;
-    kaplama.querySelector('#belge-kaydet').onclick = () => window.print();
-    kaplama.querySelector('#belge-excel')?.addEventListener('click', excelIndir);
-    kaplama.querySelector('#belge-kapat').focus();
-  };
-
-  icerik.querySelector('#belge-ac').addEventListener('click', belgeAc);
-  icerik.querySelector('#sayim-sec').addEventListener('change', (e) => {
-    secilenSayim = e.target.value;
-    stokFarkiSekmesi(icerik).catch(hataGoster);
-  });
-}
-
 async function mekanSekmesi(icerik, user, uye, patron) {
   const [{ data: uyeler, error }, ayar] = await Promise.all([
     sb.from('uyeler').select('user_id, ad, rol, eposta').order('olusturma'), patron ? mekanAyarlari() : null]);
   if (error) throw error;
+  const kasaKodu = patron ? await rpcVeri('kasa_davet_kodu').catch(() => null) : null;
+  const baristaKodu = patron ? (await sb.from('mekanlar').select('davet_kodu').maybeSingle()).data?.davet_kodu : null;
   const SIKLIK = [[7, 'Haftalık'], [14, '2 haftada bir'], [30, 'Aylık']];
 
   icerik.innerHTML = `
     ${patron ? `
     <div class="kart" id="sayim-ayar">
-      <h2>Sayım ve stok farkı</h2>
+      <h2>Sayım sıklığı</h2>
       <label for="ayar-siklik">Sayım sıklığı</label>
       <select id="ayar-siklik">${SIKLIK.map(([g, ad]) => `<option value="${g}" ${Number(ayar.sayim_sikligi) === g ? 'selected' : ''}>${ad}</option>`).join('')}</select>
       <p class="bilgi kucuk-yazi">Son sayımdan bu yana bu süre + 2 gün geçerse Özet "Sayım gerekiyor" der.</p>
-      <label for="ayar-esik">Fark eşiği (%)</label>
-      <input id="ayar-esik" inputmode="decimal" value="${esc(String(ayar.fark_esigi).replace('.', ','))}">
-      <p class="bilgi kucuk-yazi">Fark, dönemde kullanılan malın değerinin bu yüzdesini aşarsa sorun sayılır. Yeterli geçmiş
-        oluşunca (4 dönem) mekânın kendi normal seviyesi kullanılır.</p>
-      <label for="ayar-sinir">Haftalık fark sınırı (TL)</label>
-      <input id="ayar-sinir" inputmode="decimal" value="${esc(String(Number(ayar.fark_siniri_tl)).replace('.', ','))}">
-      <p class="bilgi kucuk-yazi">Haftalık fark bu tutarı aşarsa, oran küçük olsa da sorun sayılır.</p>
       <button class="kucuk" id="ayar-kaydet">Kaydet</button>
       <p class="mesaj"></p>
     </div>
@@ -1009,16 +617,23 @@ async function mekanSekmesi(icerik, user, uye, patron) {
     <div class="kart">
       <h2>Barista davet kodu</h2>
       <p class="bilgi">Baristan "Hesap aç" dedikten sonra bu kodu girerek mekanına katılır.</p>
-      <div class="kod">${esc(uye.mekanlar.davet_kodu)}</div>
+      <div class="kod">${esc(baristaKodu ?? '')}</div>
       <button class="ikincil kucuk" id="yenile">Kodu yenile</button>
       <p class="bilgi">Kodu yenilersen eski kod çalışmaz. Birini çıkardıktan sonra yenilemen iyi olur.</p>
       <p class="mesaj"></p>
-    </div>` : ''}
+    </div>
+    ${kasaKodu ? `<div class="kart">
+      <h2>Kasa davet kodu</h2>
+      <p class="bilgi">Kasadaki kişi bu kodla katılır. Yalnız satış raporu yükler; stok, fiyat ya da fark görmez.
+        Kasa hesabı yoksa raporu sen yüklersin.</p>
+      <div class="kod">${esc(kasaKodu)}</div>
+      <button class="ikincil kucuk" id="kasa-yenile">Kodu yenile</button>
+    </div>` : ''}` : ''}
     <div class="kart">
       <h2>Mekandaki kişiler</h2>
       ${uyeler.map((u) => `
         <div class="satir">
-          <div>${esc(u.ad)} <span class="rozet">${u.rol === 'patron' ? 'Patron' : 'Barista'}</span>
+          <div>${esc(u.ad)} <span class="rozet">${u.rol === 'patron' ? 'Patron' : u.rol === 'kasa' ? 'Kasa' : 'Barista'}</span>
             <small>${esc(u.eposta)}</small></div>
           ${patron && u.user_id !== user.id
             ? `<button class="ikincil kucuk" data-cikar="${esc(u.user_id)}" data-ad="${esc(u.ad)}">Çıkar</button>` : ''}
@@ -1027,11 +642,10 @@ async function mekanSekmesi(icerik, user, uye, patron) {
 
   icerik.querySelector('#ayar-kaydet')?.addEventListener('click', async (e) => {
     const kutu = icerik.querySelector('#sayim-ayar'), mesaj = kutu.querySelector('.mesaj');
-    const esik = sayiOku(kutu.querySelector('#ayar-esik').value);
     e.target.disabled = true;
     try {
-      await rpcVeri('mekan_ayar_kaydet', { p_sayim_sikligi: Number(kutu.querySelector('#ayar-siklik').value), p_fark_esigi: esik,
-        p_fark_siniri_tl: sayiOku(kutu.querySelector('#ayar-sinir').value) });
+      await rpcVeri('mekan_ayar_kaydet', { p_sayim_sikligi: Number(kutu.querySelector('#ayar-siklik').value),
+        p_fark_esigi: Number(ayar.fark_esigi), p_fark_siniri_tl: Number(ayar.fark_siniri_tl) });
       mesaj.className = 'mesaj tamam'; mesaj.textContent = 'Kaydedildi.';
     } catch (err) {
       mesaj.className = 'mesaj hata'; mesaj.textContent = hataMetni(err);
@@ -1045,6 +659,12 @@ async function mekanSekmesi(icerik, user, uye, patron) {
     uyeOnbellek = null;
     if (error) { alert(hataMetni(error)); e.target.disabled = false; return; }
     goster();
+  });
+  icerik.querySelector('#kasa-yenile')?.addEventListener('click', async (e) => {
+    if (!confirm('Kasa davet kodu yenilensin mi? Eski kod artık çalışmayacak.')) return;
+    e.target.disabled = true;
+    try { await rpcVeri('kasa_davet_kodu_yenile'); } catch (err) { alert(hataMetni(err)); }
+    mekanSekmesi(icerik, user, uye, patron).catch(hataGoster);
   });
   icerik.querySelectorAll('[data-cikar]').forEach((b) => b.addEventListener('click', async () => {
     if (!confirm(`${b.dataset.ad} mekandan çıkarılsın mı?`)) return;
@@ -1196,22 +816,6 @@ async function malzemeSekmesi(icerik, patron, duzenlenen = null) {
   }));
 }
 
-// Bir tarifin maliyetini ve eksiklerini hesaplar.
-function tarifMaliyeti(kalemler, malzemeBul) {
-  let toplam = 0, fiyatsiz = false, pasif = false;
-  for (const k of kalemler) {
-    const m = malzemeBul.get(k.malzeme_id);
-    const miktar = sayiOku(k.miktar);
-    if (!m || !(miktar > 0)) continue;
-    toplam += (miktar * Number(m.fiyat)) / BIRIMLER[m.birim].bolen;
-    if (!(Number(m.fiyat) > 0)) fiyatsiz = true;
-    if (!m.aktif) pasif = true;
-  }
-  return `Maliyet: ${tl.format(toplam)} (KDV dahil)`
-    + (fiyatsiz ? ' <span class="uyari">· fiyatı girilmemiş malzeme var</span>' : '')
-    + (pasif ? ' <span class="uyari">· pasif malzeme içeriyor</span>' : '');
-}
-
 async function urunSekmesi(icerik, patron, taslak = null) {
   const [malzemeler, ur, tk] = await Promise.all([
     malzemeleriGetir(),
@@ -1233,7 +837,7 @@ async function urunSekmesi(icerik, patron, taslak = null) {
           const m = malzemeBul.get(k.malzeme_id);
           return m ? `${sayiYaz(Number(k.miktar))} ${m.birim} ${esc(m.ad)}` : '';
         }).join(' · ')}</small>
-        <small>${tarifMaliyeti(u.kalemler, malzemeBul)}</small></div>
+</div>
       ${!patron ? '' : u.aktif
         ? `<span class="dugmeler">
             <button class="ikincil kucuk" data-duzenle="${esc(u.id)}">Düzenle</button>
@@ -1289,7 +893,6 @@ function urunEditoru(kutu, taslak, malzemeler, malzemeBul, bitti) {
       <label>Tarif: 1 adet satılınca ne harcanıyor?</label>
       <div id="kalemler"></div>
       <button class="ikincil kucuk" type="button" id="kalem-ekle">+ Malzeme ekle</button>
-      <p class="bilgi" id="taslak-maliyet"></p>
       ${taslak.id ? `<label for="u-gecerli">Bu tarif hangi günden itibaren geçerli?</label>
         <input id="u-gecerli" name="gecerli" type="date" value="${bugunStr()}" max="${bugunStr()}" required>
         <p class="bilgi kucuk-yazi">Bu tarihten önceki satışlar eski tarifle hesaplanmaya devam eder.</p>` : ''}
@@ -1299,7 +902,6 @@ function urunEditoru(kutu, taslak, malzemeler, malzemeBul, bitti) {
     </form>`;
   const form = kutu.querySelector('form');
   const liste = form.querySelector('#kalemler');
-  const maliyetYaz = () => { form.querySelector('#taslak-maliyet').innerHTML = tarifMaliyeti(taslak.kalemler, malzemeBul); };
 
   const kalemleriCiz = () => {
     liste.innerHTML = taslak.kalemler.map((k, i) => {
@@ -1325,13 +927,11 @@ function urunEditoru(kutu, taslak, malzemeler, malzemeBul, bitti) {
     }));
     liste.querySelectorAll('input').forEach((inp) => inp.addEventListener('input', () => {
       taslak.kalemler[inp.dataset.i].miktar = inp.value;
-      maliyetYaz();
     }));
     liste.querySelectorAll('[data-sil]').forEach((b) => b.addEventListener('click', () => {
       taslak.kalemler.splice(Number(b.dataset.sil), 1);
       kalemleriCiz();
     }));
-    maliyetYaz();
   };
   kalemleriCiz();
 
@@ -1407,7 +1007,7 @@ async function fiyatGecmisiAc(det) {
 const TURLER = {
   fatura: { ad: 'Fatura' },
   satis: { ad: 'Satış', dugme: 'Satış gir', not: 'Gün sonu kasa raporundaki adetleri yaz. Satılmayanı boş bırak.' },
-  fire: { ad: 'Fire' },
+  fire: { ad: 'Kayıp' },
   sayim: { ad: 'Sayım' },
 };
 
@@ -1531,7 +1131,8 @@ async function girisSekmesi(icerik, user, patron) {
     const satirlar = kalemler.filter((k) => k.giris_id === g.id);
     const gBelgeler = belgeler.filter((b) => b.giris_id === g.id);
     const fatura = g.tur === 'fatura';
-    const iptalEdebilir = !g.iptal_zamani
+    // Kayıp (fire) silinemez; satış günü "Satış raporu" ekranından silinir (tek tarih tek kayıt).
+    const iptalEdebilir = !g.iptal_zamani && g.tur !== 'fire' && g.tur !== 'satis'
       && (patron || (g.giren === user.id && gunu(g.olusturma) === bugun));
     const t = new Date(`${g.tarih}T12:00:00`);
     return `
@@ -1562,7 +1163,7 @@ async function girisSekmesi(icerik, user, patron) {
   icerik.innerHTML = `
     ${eksikMetni ? `<div class="sade-uyari">${eksikMetni} henüz işlenmedi. İşlenince rakamlar biraz değişebilir.</div>` : ''}
     ${patron ? `<button class="dev tam" data-satis-rapor>Kasadan satış raporu yükle</button>
-    <details class="kart diger-isler"><summary><b>Diğer girişler</b><small class="bilgi"> · mal, fire, sayım (genelde barista yapar)</small></summary>
+    <details class="kart diger-isler"><summary><b>Diğer girişler</b><small class="bilgi"> · mal, kayıp, sayım (genelde barista yapar)</small></summary>
       <div class="buyuk-dugmeler yatay">${ISLER.map(isDugmesi).join('')}</div>
       <button class="ikincil yan-dugme tam" data-is="elle">${simge('kalem')}Elle mal girişi</button>
     </details>` : `<div class="buyuk-dugmeler yatay">${ISLER.map(isDugmesi).join('')}</div>
@@ -1574,7 +1175,7 @@ async function girisSekmesi(icerik, user, patron) {
       <div class="baslik-satir"><h2>Geçmiş girişler</h2>
         <input id="ay" type="month" value="${secilenAy}" max="${bugun.slice(0, 7)}" aria-label="Ay"></div>
       <div class="suzgec" role="group" aria-label="Tür">
-        ${[['hepsi', 'Hepsi'], ['fatura', 'Fatura'], ['satis', 'Satış'], ['fire', 'Fire'], ['sayim', 'Sayım']].map(([k, ad]) =>
+        ${[['hepsi', 'Hepsi'], ['fatura', 'Fatura'], ['satis', 'Satış'], ['fire', 'Kayıp'], ['sayim', 'Sayım']].map(([k, ad]) =>
           `<button class="${girisTuru === k ? 'secili' : ''}" data-suz="${k}">${ad}</button>`).join('')}
       </div>
       ${girisler.length ? girisler.map(girisYaz).join('')
@@ -1686,73 +1287,20 @@ async function islemGecmisiGoster(kutu) {
 
 const CIHAZDA_OKUNUR = /\.(xlsx|csv|txt|tsv|htm|html)$/i;
 
-// Barista ya da patron yükleyip henüz işlenmemiş, cihazda okunabilen satış raporları (patron görür).
-async function bekleyenSatisRaporlari() {
-  const { data: b, error } = await sb.from('belgeler').select('id, olusturma, giren_ad')
-    .eq('tur', 'satis_raporu').eq('durum', 'bekliyor').is('iptal_zamani', null);
-  if (error) throw error;
-  if (!b.length) return [];
-  const { data: d, error: e2 } = await sb.from('belge_dosyalari').select('belge_id, yol').in('belge_id', b.map((x) => x.id));
-  if (e2) throw e2;
-  return b.map((x) => ({ ...x, yol: d.find((y) => y.belge_id === x.id)?.yol }))
-    .filter((x) => x.yol && CIHAZDA_OKUNUR.test(x.yol));
-}
-
-// Rapor dosyasını depoya yükler ve satış raporu belgesi açar (durum: bekliyor). Belge kimliğini döner.
-async function satisRaporuGonder(dosya) {
-  const istek = istekKimligi();
-  const tur = salesFileKind(dosya, dosyaTuru);
-  const blob = tur === 'foto' ? await fotoKucult(dosya) : dosya;
-  if (blob.size > 5 * 1024 * 1024) throw new Error('Dosya çok büyük (en fazla 5 MB).');
-  const uzanti = tur === 'foto' ? 'jpg' : tur === 'pdf' ? 'pdf' : tur === 'xml' ? 'xml' : (dosya.name.split('.').pop() || 'txt').toLowerCase();
-  const yol = `${mekan.id}/${istek}/rapor.${uzanti}`;
-  const tip = tur === 'foto' ? 'image/jpeg' : tur === 'pdf' ? 'application/pdf' : tur === 'xml' ? 'application/xml'
-    : uzanti === 'xlsx' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : uzanti === 'xls' ? 'application/vnd.ms-excel'
-    : uzanti === 'csv' ? 'text/csv' : /^html?$/.test(uzanti) ? 'text/html' : 'text/plain';
-  const { error } = await sb.storage.from(BELGE_KOVASI).upload(yol, blob, { contentType: tip, upsert: false });
-  if (error && !/exists|duplicate/i.test(error.message)) throw error;
-  try {
-    const sonuc = await rpcVeri('belge_kaydet', { p: { istek_id: istek, tur: 'satis_raporu', kaynak: 'dosya', dosyalar: [yol],
-      dosya_ozeti: await dosyaOzeti(dosya) } });
-    return sonuc.id;
-  } catch (err) {
-    if (/daha önce yüklenmiş/.test(err?.message ?? '')) throw new Error('Bu rapor daha önce yüklenmiş. Girişler\'de satış kayıtlarına bak.');
-    throw err;
-  }
-}
-
-async function satisRaporuEkrani(kutu, { bitti, belge = null }) {
-  const [ur, er, sr] = await Promise.all([
-    sb.from('urunler').select('id, ad, aktif'),
-    sb.from('satis_eslesmeleri').select('ad_anahtar, urun_id'),
-    sb.from('girisler').select('tarih').eq('tur', 'satis').is('iptal_zamani', null).order('tarih', { ascending: false }).limit(1)]);
-  if (ur.error) throw ur.error;
-  if (er.error) throw er.error;
-  const urunler = ur.data.filter((u) => u.aktif).sort(adaGore);
-  const hafiza = new Map(er.data.map((x) => [x.ad_anahtar, x.urun_id]));
-  const sonSatis = sr.data?.[0]?.tarih ?? null;
+async function satisRaporuEkrani(kutu, { bitti }) {
+  // Patron da kasa da aynı ekranı kullanır; menü ve kasa adı hafızası sunucudan yalnız ad olarak gelir (stok/fiyat yok).
+  const [urunData, eslesmeData] = await Promise.all([rpcVeri('satis_urun_listesi'), rpcVeri('satis_eslesme_listesi')]);
+  const urunler = urunData.filter((u) => u.aktif).sort(adaGore);
+  const hafiza = new Map(eslesmeData.map((x) => [x.ad_anahtar, x.urun_id]));
   const vazgec = () => { window.scrollTo(0, 0); bitti(); };
 
   if (!urunler.length) {
     kutu.innerHTML = `<section class="kart"><h2>Satış raporu</h2>
-      <p class="bilgi">Önce Ayarlar → Ürünler'den menüdeki ürünleri ve tariflerini gir. Rapordaki satışlar bu tariflerle stoktan düşer.</p>
+      <p class="bilgi">Menüde ürün yok. Patron Ayarlar → Ürünler'den menüdeki ürünleri ve tariflerini girince rapor yüklenebilir.</p>
       <button class="tam ikincil" id="vazgec">Geri</button></section>`;
     kutu.querySelector('#vazgec').onclick = vazgec;
     return;
   }
-
-  // Okunamayan rapor: ekibimiz işler. Belge yoksa önce gönderilir.
-  const ekibeGonder = async (dosya, msj) => {
-    if (!belge) {
-      msj.className = 'mesaj'; msj.textContent = 'Gönderiliyor…';
-      await satisRaporuGonder(dosya);
-    }
-    kutu.innerHTML = `<section class="kart"><h2>Rapor ekibimize gitti</h2>
-      <p class="bilgi">Bu dosya türü (fotoğraf, PDF ya da eski Excel) telefonda okunamıyor; ekibimiz işleyecek, rakamlar sonra güncellenir.</p>
-      <p class="bilgi kucuk-yazi">Kasa programından <b>Excel (XLSX)</b> ya da <b>CSV</b> olarak alırsan rapor anında işlenir.</p>
-      <button class="tam" id="tamam">Tamam</button></section>`;
-    kutu.querySelector('#tamam').onclick = vazgec;
-  };
 
   const oku = async (dosya, msj) => {
     msj.className = 'mesaj'; msj.textContent = 'Rapor okunuyor…';
@@ -1760,27 +1308,20 @@ async function satisRaporuEkrani(kutu, { bitti, belge = null }) {
       const sonuc = await readSalesFile(dosya, urunler, globalThis.DOMParser, hafiza);
       gozdenGecir(dosya, sonuc);
     } catch (err) {
-      if (err instanceof KurulumIsler) return ekibeGonder(dosya, msj);
       msj.className = 'mesaj hata';
-      msj.textContent = `${err.message} Kasadan "ürün bazında satış" raporunu Excel ya da CSV olarak al.`;
+      msj.textContent = err instanceof KurulumIsler
+        ? 'Bu dosya türü okunamıyor. Kasadan "ürün bazında satış" raporunu Excel (XLSX) ya da CSV olarak al.'
+        : `${err.message} Kasadan "ürün bazında satış" raporunu Excel ya da CSV olarak al.`;
     }
   };
-
-  // Barista yüklediyse dosya depodan alınır; değilse patron seçer.
-  if (belge) {
-    kutu.innerHTML = '<section class="kart"><h2>Satış raporu</h2><p class="mesaj">Rapor açılıyor…</p></section>';
-    const { data, error } = await sb.storage.from(BELGE_KOVASI).download(belge.yol);
-    if (error) throw error;
-    return oku(new File([data], belge.yol.split('/').pop()), kutu.querySelector('.mesaj'));
-  }
 
   kutu.innerHTML = `<section class="kart">
       <h2>Satış raporu yükle</h2>
       <p class="bilgi">Kasa programından <b>ürün bazında satış raporunu</b> al ve buraya yükle.
-        ${sonSatis ? `Son yüklenen rapor ${esc(kisaTarih(sonSatis))} tarihine kadardı; bu rapor ondan sonrasını kapsamalı.` : 'Rapor, son sayımdan bugüne kadar olan satışları kapsamalı.'}</p>
+        Her gün için tek kayıt olur: zaten yüklü bir gün varsa rapor hiç yüklenmez, önce o günü silmen gerekir.</p>
       <label class="dev">${simge('para')}<span>Rapor dosyasını seç</span>
-        <input type="file" id="rapor-dosya" hidden accept=".xlsx,.xls,.csv,.txt,.tsv,.htm,.html,application/pdf,image/*"></label>
-      <p class="bilgi kucuk-yazi">Excel (XLSX), CSV ya da kasanın verdiği tablo anında işlenir. Fotoğraf ve PDF de olur; onları ekibimiz işler.</p>
+        <input type="file" id="rapor-dosya" hidden accept=".xlsx,.csv,.txt,.tsv,.htm,.html"></label>
+      <p class="bilgi kucuk-yazi">Excel (XLSX), CSV ya da kasanın verdiği tablo anında işlenir.</p>
       <p class="mesaj"></p>
       <button class="tam ikincil" id="vazgec">Vazgeç</button>
     </section>`;
@@ -1841,15 +1382,13 @@ async function satisRaporuEkrani(kutu, { bitti, belge = null }) {
       const satirlar = lines.map((l) => ({ ...l, tarih: l.tarih ?? tarih,
         urun_id: secim.has(l.ad_anahtar) ? secim.get(l.ad_anahtar) : l.urun_id })).filter((l) => l.urun_id);
       if (!satirlar.some((l) => l.urun_id && l.tur === 'satis')) throw new Error('Raporda menüdeki ürünlerden hiçbiri yok; tarifli ürün seç.');
-      const belgeId = belge?.id ?? await satisRaporuGonder(dosya);
-      belge = { id: belgeId };     // kayıt hata verirse tekrar denemede dosya yeniden yüklenmez
-      const r = await rpcVeri('satis_raporu_isle', { p_belge: belgeId, p_satirlar: satirlar, p_eslesmeler: eslesmeler });
-      const gunler = r.gunler ?? [];
+      const r = await rpcVeri('satis_yukle', { p_satirlar: satirlar, p_eslesmeler: eslesmeler, p_dosya: dosya.name });
+      const gunler = r.yuklenen_gunler ?? r.gunler ?? [];
       if (gunler.length) secilenAy = gunler.at(-1).slice(0, 7);
       kutu.innerHTML = `<section class="kart"><p class="hepsi-tamam"><span class="simge-kutu">${simge('tamam')}</span>${r.eklenen ? 'Satışlar işlendi' : 'Yeni satış yok'}</p>
         <p class="bilgi">${r.eklenen ? `${sayiYaz(r.eklenen)} satış satırı işlendi${gunler.length ? ` (${esc(gunler.length === 1 ? kisaTarih(gunler[0])
-            : `${kisaTarih(gunler[0])} – ${kisaTarih(gunler.at(-1))}`)})` : ''}; tüketim o günün reçetesiyle stoktan düşüldü.` : ''}
-          ${r.mukerrer ? ` <b>${sayiYaz(r.mukerrer)} satır daha önce yüklenmişti, iki kez sayılmadı.</b>` : ''}
+            : `${kisaTarih(gunler[0])} – ${kisaTarih(gunler.at(-1))}`)})` : ''}; satış kaydedildi.` : ''}
+          ${r.mukerrer ? ` <b>${sayiYaz(r.mukerrer)} satır raporda tekrar ediyordu, bir kez sayıldı.</b>` : ''}
           ${eslesmeler.length ? ` ${eslesmeler.length} kasa adı hatırlanacak.` : ''}</p>
         ${r.tarifsiz?.length ? `<p class="uyari-yazi">Reçetesi olmayan ürün satıldı: ${r.tarifsiz.map(esc).join(', ')}. Bu satışlar stoktan düşülmedi.</p>` : ''}
         <button class="tam" id="tamam">Tamam</button></section>`;
@@ -1911,8 +1450,8 @@ async function belgeleriGoster(kutu, liste) {
 const istekKimligi = () => crypto.randomUUID();
 
 // Üç ana iş: simge, ad, kısa açıklama.
-const ISLER = [['mal', 'kutu', 'Mal geldi', 'Faturayı çek, kontrol et, onayla'], ['fire', 'alev', 'Fire var', 'Dökülen, bozulan, iade'],
-  ['sayim', 'sayim', 'Haftalık sayım', 'Rafta ne var, tek tek say']];
+const ISLER = [['mal', 'kutu', 'Mal geldi', 'Faturayı çek, kontrol et, onayla'], ['fire', 'alev', 'Kayıp gir', 'Zayi, ikram, kırılan'],
+  ['sayim', 'sayim', 'Sayım', 'Rafta ne var, tek tek say']];
 const isDugmesi = ([is, sim, ad, alt]) => `<button data-is="${is}"><span class="simge">${simge(sim)}</span>
   <span class="dugme-metin"><b>${ad}</b><small>${alt}</small></span><span class="ok">${simge('ok')}</span></button>`;
 
@@ -1921,19 +1460,14 @@ function baristaEkrani(user, uye) {
     <div class="selam"><small>${esc(bugunYazisi())} · ${esc(uye.mekanlar.ad)}</small>
       <h1>Merhaba, ${esc((uye.ad || '').split(' ')[0])}</h1></div>
     <p class="gorev-ipucu" id="ipucu" hidden></p>
-    <p class="sade-uyari" id="tarifsiz" hidden></p>
-    <div class="buyuk-dugmeler">${ISLER.map(isDugmesi).join('')}</div>`;
+    <div class="buyuk-dugmeler">${ISLER.map(isDugmesi).join('')}</div>
+    <div class="kart giris-durumu" id="giris-durumu" hidden></div>`;
   const ana = () => baristaEkrani(user, uye);
   app.querySelectorAll('[data-is]').forEach((b) => b.addEventListener('click', () => isBaslat(app, b.dataset.is, user, ana)));
   // Sistem ne yapılacağını söyler: haftalık sayımın günü geldiyse sayım düğmesi öne çıkar. (Bilgi alınamazsa sessiz.)
   Promise.all([rpcVeri('barista_durumu'), rpcVeri('sayim_talebi').catch(() => null)]).then(([d, talep]) => {
     const ipucu = app.querySelector('#ipucu');
     if (!d || !ipucu) return;
-    const ts = app.querySelector('#tarifsiz');
-    if (ts && d.tarifsiz?.length) {
-      ts.textContent = `Reçetesi olmayan ürün satılıyor (stoktan düşülmüyor): ${d.tarifsiz.slice(0, 3).map((x) => x.urun).join(', ')}${d.tarifsiz.length > 3 ? '…' : ''}. Patrona haber ver.`;
-      ts.hidden = false;
-    }
     const gun = d.son_sayim ? Math.round((new Date(`${d.bugun}T12:00:00`) - new Date(`${d.son_sayim}T12:00:00`)) / 864e5) : null;
     // Patron "Sayım iste" dediyse en önce o: sayım yapılınca istek kendiliğinden kapanır.
     const acikTalep = talep && talep.durum !== 'tamamlandi' ? talep : null;
@@ -1945,6 +1479,21 @@ function baristaEkrani(user, uye) {
     ipucu.innerHTML = `${simge('sayim')}<span>${esc(metin)}</span>`;
     ipucu.hidden = false;
     app.querySelector('[data-is="sayim"]')?.classList.add('one-cikan');
+  }).catch(() => {});
+  // Baristanın girişlerinin durumu: yalnız tamam / eksik. Sonuç, fark, fiyat yok.
+  rpcVeri('benim_girislerim').then((g) => {
+    const kutu = app.querySelector('#giris-durumu');
+    if (!g || !kutu) return;
+    const gun = (t) => (t ? Math.round((new Date(`${g.bugun}T12:00:00`) - new Date(`${t}T12:00:00`)) / 864e5) : null);
+    const sayimGun = gun(g.son_sayim);
+    const satirlar = [
+      ['Mal geldi', g.bugun_mal > 0, g.bugun_mal > 0 ? `Bugün ${g.bugun_mal} giriş` : 'Bugün giriş yok'],
+      ['Kayıp', g.bugun_kayip > 0, g.bugun_kayip > 0 ? `Bugün ${g.bugun_kayip} kayıt` : 'Bugün kayıt yok'],
+      ['Sayım', sayimGun != null && sayimGun < 7, sayimGun == null ? 'Henüz yapılmadı' : sayimGun === 0 ? 'Bugün yapıldı' : `${sayimGun} gün önce`],
+    ];
+    kutu.innerHTML = `<h2>Girişlerin</h2>${satirlar.map(([ad, tamam, alt]) => `<div class="giris-satir ${tamam ? 'tamam' : 'eksik'}">
+      <span>${ad}</span><small>${esc(alt)}</small><b>${tamam ? '✓ tamam' : 'eksik'}</b></div>`).join('')}`;
+    kutu.hidden = false;
   }).catch(() => {});
 }
 
@@ -2007,7 +1556,7 @@ function rakamKutusu(birim, deger = '') {
 
 // ---------- 🗑️ Fire var: Ne? → Ne kadar? → Neden? ----------
 
-const FIRE_NEDENLERI = [['Döküldü', '💧'], ['Bozuldu', '🦠'], ['Yanlış yapıldı', '✋']];
+const FIRE_NEDENLERI = [['Zayi', '🗑️'], ['İkram', '🎁'], ['Kırılan', '💥']];   // kayıt silinemez / değiştirilemez (sql/42)
 
 // Fire, tarifteki küçük birimle girilir (kahve gram, süt ml). Hızlı düğmeler tariflerden gelir:
 // Latte'de 18 g kahve varsa kahvede "☕ Latte · 18 g". Büyük dökülme için 1 kg / 1 litre.
@@ -2109,7 +1658,7 @@ async function fireVar(kutu, user, bitti) {
 
   const nedenEkrani = (n) => {
     kutu.innerHTML = `<div class="sade-ekran">
-        <h2>${esc(secim.ad)} · ${sayiYaz(n)} ${esc(secim.birim)}</h2><p class="buyuk-yazi">Neden?</p>
+        <h2>${esc(secim.ad)} · ${sayiYaz(n)} ${esc(secim.birim)}</h2><p class="buyuk-yazi">Ne oldu?</p>
         ${FIRE_NEDENLERI.map(([ad, s]) => `<button class="dev neden" data-neden="${ad}">${s} ${ad}</button>`).join('')}
         <p class="mesaj"></p>
         <button class="dev ikincil" id="geri">◀</button></div>`;
@@ -2119,10 +1668,9 @@ async function fireVar(kutu, user, bitti) {
       // Miktar zaten tarif birimiyle (g / ml / adet) girildi; çevirme yok.
       const kalem = secim.tur === 'u' ? { urun_id: secim.id, miktar: n } : { malzeme_id: secim.id, miktar: Math.round(n * 1000) / 1000 };
       try {
-        const id = await rpcVeri('giris_kaydet_tek', { p_istek: istek, p_tur: 'fire', p_tarih: bugunStr(),
+        await rpcVeri('giris_kaydet_tek', { p_istek: istek, p_tur: 'fire', p_tarih: bugunStr(),
           p_aciklama: b.dataset.neden, p_kalemler: [kalem] });
-        kaydedildi(kutu, { baslik: 'Fire kaydedildi', alt: `${secim.ad} · ${sayiYaz(n)} ${secim.birim}`,
-          geriAl: geriAlIstegi('giris', id), bitti });
+        kaydedildi(kutu, { baslik: 'Kayıp kaydedildi', alt: `${secim.ad} · ${sayiYaz(n)} ${secim.birim} · ${b.dataset.neden}`, bitti });
       } catch (err) {
         sadeHata(kutu, hataMetni(err), bitti, () => nedenEkrani(n));
       }
@@ -2298,42 +1846,11 @@ async function haftalikSayim(kutu, user, bitti) {
           p_kalemler: sayilan.map((m) => ({ malzeme_id: m.id,
             miktar: Math.round(sayiOku(t.degerler[m.id]) * sayimBirimi(m).kat * 1000) / 1000 })) });
         sil();
-        satisRaporu(id);
+        kaydedildi(kutu, { baslik: 'Haftalık sayım tamam', alt: 'Sayım kaydedildi.', geriAl: geriAlIstegi('giris', id), bitti });
       } catch (err) {
         sadeHata(kutu, hataMetni(err), () => { sakla(); bitti(); }, ozet);
       }
     };
-  };
-
-  // Son adım: haftanın satış raporu (fotoğraf ya da dosya) → kurulum işler
-  const satisRaporu = (sayimId) => {
-    kutu.innerHTML = `<div class="sade-ekran">
-        <div class="buyuk-simge tamam">✓</div><h2>Sayım kaydedildi</h2>
-        <p class="buyuk-yazi">Son adım: bu haftanın satış raporu</p>
-        <p class="bilgi">Kasa programından aldığın Excel ya da CSV dosyası. Kâğıt raporun fotoğrafı değil.</p>
-        <label class="dev">📎 Kasa dosyasını seç<input type="file" accept=".xlsx,.csv,.txt,.tsv,.htm,.html" id="r-dosya" hidden></label>
-        <p class="mesaj"></p>
-        <button class="dev ikincil" id="atla">Şimdi değil</button></div>`;
-    const bitir = (alt) => kaydedildi(kutu, { baslik: 'Haftalık sayım tamam', alt, geriAl: geriAlIstegi('giris', sayimId), bitti });
-    kutu.querySelector('#atla').onclick = () => bitir('Satış raporunu sonra patrona ver.');
-    for (const sec of ['#r-dosya']) {
-      const inp = kutu.querySelector(sec);
-      inp.onchange = async () => {
-        const dosya = inp.files[0];
-        if (!dosya) return;
-        const msj = kutu.querySelector('.mesaj');
-        msj.className = 'mesaj'; msj.textContent = 'Gönderiliyor…';
-        kutu.querySelectorAll('button, label').forEach((x) => { x.style.pointerEvents = 'none'; x.style.opacity = '.6'; });
-        try {
-          await satisRaporuGonder(dosya);
-          bitir('Satış raporu patrona gönderildi.');
-        } catch (err) {
-          msj.className = 'mesaj hata';
-          msj.textContent = /daha önce yüklenmiş/.test(err.message ?? '') ? 'Bu rapor zaten gönderilmiş.' : hataMetni(err);
-          kutu.querySelectorAll('button, label').forEach((x) => { x.style.pointerEvents = ''; x.style.opacity = ''; });
-        }
-      };
-    }
   };
 
   ekran();
@@ -3266,7 +2783,7 @@ async function goster() {
       kurulumcu = uyeOnbellek.kurulumcu;
     } else {
       const [u, kr] = await Promise.all([
-        sb.from('uyeler').select('rol, ad, mekan_id, mekanlar(ad, davet_kodu)')
+        sb.from('uyeler').select('rol, ad, mekan_id, mekanlar(ad)')
           .eq('user_id', session.user.id).maybeSingle(),
         sb.rpc('kurulumcu_muyum'),
       ]);
@@ -3275,7 +2792,7 @@ async function goster() {
       kurulumcu = kr.data === true;
       uyeOnbellek = ur.data ? { userId: session.user.id, ur, kurulumcu } : null;
     }
-    document.body.classList.toggle('sade', ur.data?.rol === 'barista');
+    document.body.classList.toggle('sade', ur.data?.rol === 'barista' || ur.data?.rol === 'kasa');
     document.body.classList.toggle('patron', ur.data?.rol === 'patron');
     if (!ur.data) return kurulumcu ? kurulumEkrani(app) : mekanSecEkrani(session.user);
     await anaEkran(session.user, ur.data);
@@ -3290,7 +2807,7 @@ async function goster() {
 // GitHub Pages dosyaları telefonda ~10 dakika önbellekte tutar. Yayınlanan sürüm surum.json'da (scripts/surum.mjs
 // yazar); önbelleksiz okunur. Açılışta yeni sürüm varsa sayfa yeni sürümün adresiyle açılır (o adres önbellekte yoktur).
 // Uygulama arka plandan dönünce yeni sürüm varsa kimsenin işini yarıda kesmemek için yalnız "Güncelle" düğmesi çıkar.
-const SURUM = 'e73d108b6d';
+const SURUM = 'c2c2494ca2';
 async function yeniSurum() {
   try {
     const r = await fetch(`surum.json?t=${Date.now()}`, { cache: 'no-store' });

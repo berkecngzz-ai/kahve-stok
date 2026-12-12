@@ -4,6 +4,7 @@
 -- Demo hesapları (yalnız yerel demo sunucusunda geçerli, gerçek hesap değildir):
 -- hesap: patron@demo.kafe demo1234
 -- hesap: barista@demo.kafe demo1234
+-- hesap: kasa@demo.kafe demo1234
 -- hesap: yeni@demo.kafe demo1234     (yeni açılmış, henüz sayım yapılmamış mekan: ilk gün ekranları)
 --
 -- Senaryo

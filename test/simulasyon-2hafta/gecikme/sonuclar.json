@@ -1,0 +1,1325 @@
+{
+  "venue": {
+    "id": "e170b8ad-d1d9-468e-9d0a-f85424ee818b",
+    "davet_kodu": "941EA111"
+  },
+  "log": [
+    {
+      "date": "2026-11-03",
+      "type": "delivery",
+      "key": "milk",
+      "result": {
+        "id": "a31de153-1f06-4a53-bfb5-62c9b413cea2",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "type": "delivery",
+      "key": "espresso",
+      "result": {
+        "id": "820d2f2b-972c-4549-9bbd-f5dc5efa2b6e",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "type": "delivery",
+      "key": "filter",
+      "result": {
+        "id": "f5456cbc-3b2d-4a8d-b605-387c13f7e451",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "type": "delivery",
+      "key": "icecream",
+      "result": {
+        "id": "3c29f931-1bf2-423a-9cc6-9969835a3532",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "type": "sales",
+      "barista": "b3",
+      "result": {
+        "gunler": [
+          "2026-11-03"
+        ],
+        "eklenen": 137,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    },
+    {
+      "date": "2026-11-04",
+      "type": "sales",
+      "barista": "b4",
+      "result": {
+        "gunler": [
+          "2026-11-04"
+        ],
+        "eklenen": 138,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "type": "delivery",
+      "key": "syrup",
+      "result": {
+        "id": "0fa5fc0e-21fd-4162-bbbd-71dbca538475",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "type": "delivery",
+      "key": "water",
+      "result": {
+        "id": "141bab84-2173-4b59-ab2f-7bed935e579b",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "type": "delivery",
+      "key": "soda",
+      "result": {
+        "id": "2d395045-4685-403b-9e2d-53e7f85eea4a",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "type": "sales",
+      "barista": "b1",
+      "result": {
+        "gunler": [
+          "2026-11-05"
+        ],
+        "eklenen": 137,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "type": "delivery",
+      "key": "milk",
+      "result": {
+        "id": "078fb2bb-1a66-490f-ac5a-4e8a5f31f9be",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "type": "sales",
+      "barista": "b2",
+      "result": {
+        "gunler": [
+          "2026-11-06"
+        ],
+        "eklenen": 138,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "type": "count",
+      "physicalMilk": 169650,
+      "report": {
+        "bitis": "2026-11-06",
+        "durum": "tamam",
+        "genis": true,
+        "satirlar": [
+          {
+            "ad": "Dondurma",
+            "fark": 0,
+            "fire": 0,
+            "birim": "ml",
+            "durum": "tamam",
+            "fiyat": 360,
+            "gelen": 30000,
+            "satis": 3360,
+            "fark_tl": 0,
+            "sayilan": 86640,
+            "beklenen": 86640,
+            "baslangic": 60000,
+            "malzeme_id": "2a6ccb12-9e8b-47b4-82d2-7e6c09025182",
+            "baslangic_tarih": "2026-11-02"
+          },
+          {
+            "ad": "Espresso çekirdeği",
+            "fark": 0,
+            "fire": 0,
+            "birim": "g",
+            "durum": "tamam",
+            "fiyat": 980,
+            "gelen": 20000,
+            "satis": 14364,
+            "fark_tl": 0,
+            "sayilan": 35636,
+            "beklenen": 35636,
+            "baslangic": 30000,
+            "malzeme_id": "f9b716d3-c834-4e13-bc0d-4ee8d5881cb4",
+            "baslangic_tarih": "2026-11-02"
+          },
+          {
+            "ad": "Filtre kahve",
+            "fark": 0,
+            "fire": 0,
+            "birim": "g",
+            "durum": "tamam",
+            "fiyat": 820,
+            "gelen": 6000,
+            "satis": 1200,
+            "fark_tl": 0,
+            "sayilan": 14800,
+            "beklenen": 14800,
+            "baslangic": 10000,
+            "malzeme_id": "1459cc65-7e2c-459f-9f50-9618cec3c8d8",
+            "baslangic_tarih": "2026-11-02"
+          },
+          {
+            "ad": "Hindi füme",
+            "fark": 0,
+            "fire": 0,
+            "birim": "g",
+            "durum": "tamam",
+            "fiyat": 510,
+            "gelen": 0,
+            "satis": 1440,
+            "fark_tl": 0,
+            "sayilan": 3560,
+            "beklenen": 3560,
+            "baslangic": 5000,
+            "malzeme_id": "9d9afc60-9793-489e-963a-9427f8639401",
+            "baslangic_tarih": "2026-11-02"
+          },
+          {
+            "ad": "Jambon",
+            "fark": 0,
+            "fire": 0,
+            "birim": "g",
+            "durum": "tamam",
+            "fiyat": 460,
+            "gelen": 0,
+            "satis": 1440,
+            "fark_tl": 0,
+            "sayilan": 3560,
+            "beklenen": 3560,
+            "baslangic": 5000,
+            "malzeme_id": "8553949f-afef-454f-a74d-e05695ed9be0",
+            "baslangic_tarih": "2026-11-02"
+          },
+          {
+            "ad": "Maden suyu",
+            "fark": 0,
+            "fire": 0,
+            "birim": "adet",
+            "durum": "tamam",
+            "fiyat": 17,
+            "gelen": 300,
+            "satis": 0,
+            "fark_tl": 0,
+            "sayilan": 900,
+            "beklenen": 900,
+            "baslangic": 600,
+            "malzeme_id": "7af1480a-7fa8-4983-89f6-14b334fb576c",
+            "baslangic_tarih": "2026-11-02"
+          },
+          {
+            "ad": "Roka",
+            "fark": 0,
+            "fire": 0,
+            "birim": "g",
+            "durum": "tamam",
+            "fiyat": 160,
+            "gelen": 0,
+            "satis": 640,
+            "fark_tl": 0,
+            "sayilan": 2360,
+            "beklenen": 2360,
+            "baslangic": 3000,
+            "malzeme_id": "bc4caa2b-aa17-4ac7-a0bf-1bd5c22a6ae0",
+            "baslangic_tarih": "2026-11-02"
+          },
+          {
+            "ad": "Sandviç ekmeği",
+            "fark": 0,
+            "fire": 0,
+            "birim": "adet",
+            "durum": "tamam",
+            "fiyat": 11,
+            "gelen": 0,
+            "satis": 64,
+            "fark_tl": 0,
+            "sayilan": 136,
+            "beklenen": 136,
+            "baslangic": 200,
+            "malzeme_id": "68727836-80a7-43ef-9d4d-b0d1ab596b50",
+            "baslangic_tarih": "2026-11-02"
+          },
+          {
+            "ad": "Su 50 cl",
+            "fark": 0,
+            "fire": 0,
+            "birim": "adet",
+            "durum": "tamam",
+            "fiyat": 12,
+            "gelen": 500,
+            "satis": 0,
+            "fark_tl": 0,
+            "sayilan": 1300,
+            "beklenen": 1300,
+            "baslangic": 800,
+            "malzeme_id": "e8b1994f-08b3-4de5-847e-dc3982ecf1d2",
+            "baslangic_tarih": "2026-11-02"
+          },
+          {
+            "ad": "Vanilya şurubu",
+            "fark": 0,
+            "fire": 0,
+            "birim": "ml",
+            "durum": "tamam",
+            "fiyat": 640,
+            "gelen": 9000,
+            "satis": 1600,
+            "fark_tl": 0,
+            "sayilan": 19400,
+            "beklenen": 19400,
+            "baslangic": 12000,
+            "malzeme_id": "ca1b4495-61f3-4d3f-baca-b632cac576be",
+            "baslangic_tarih": "2026-11-02"
+          },
+          {
+            "ad": "Zeytin",
+            "fark": 0,
+            "fire": 0,
+            "birim": "g",
+            "durum": "tamam",
+            "fiyat": 240,
+            "gelen": 0,
+            "satis": 640,
+            "fark_tl": 0,
+            "sayilan": 2360,
+            "beklenen": 2360,
+            "baslangic": 3000,
+            "malzeme_id": "cb7f19ff-2cd1-494f-936c-0be77c8d9eaa",
+            "baslangic_tarih": "2026-11-02"
+          },
+          {
+            "ad": "Süt",
+            "fark": 4100,
+            "fire": 300,
+            "birim": "ml",
+            "durum": "tamam",
+            "fiyat": 48,
+            "gelen": 160000,
+            "satis": 114150,
+            "fark_tl": 196.8,
+            "sayilan": 169650,
+            "beklenen": 165550,
+            "baslangic": 120000,
+            "malzeme_id": "0ef5b214-b7bb-43e0-86a8-0eaa32ccb6a7",
+            "baslangic_tarih": "2026-11-02"
+          }
+        ],
+        "sayim_id": "ebeee6eb-ef8f-4064-9b22-0de88e56c2f8",
+        "sayimlar": [
+          {
+            "id": "ebeee6eb-ef8f-4064-9b22-0de88e56c2f8",
+            "genis": true,
+            "tarih": "2026-11-06"
+          },
+          {
+            "id": "b6ede655-cb31-42b5-8a6c-78afc3c4f49e",
+            "genis": true,
+            "tarih": "2026-11-02"
+          }
+        ],
+        "uyarilar": [],
+        "baslangic": "2026-11-02",
+        "toplam_acik_tl": 0,
+        "toplam_fazla_tl": 196.8
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "type": "delivery",
+      "key": "bread",
+      "result": {
+        "id": "0ee1b74c-d205-4cc4-a9fa-5a9e1600fffc",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "type": "delivery",
+      "key": "ham",
+      "result": {
+        "id": "693bef7f-5993-40e2-9fbe-02199e679d51",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "type": "delivery",
+      "key": "turkey",
+      "result": {
+        "id": "f22fa88a-6807-476a-a7ed-ba33b5499299",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "type": "delivery",
+      "key": "rocket",
+      "result": {
+        "id": "813745e2-0230-4c27-99bd-248367d29141",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "type": "delivery",
+      "key": "olive",
+      "result": {
+        "id": "ec310886-12d3-4ab1-a8f9-9d70126bd5af",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "type": "sales",
+      "barista": "b3",
+      "result": {
+        "gunler": [
+          "2026-11-07"
+        ],
+        "eklenen": 154,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "type": "sales",
+      "barista": "b4",
+      "result": {
+        "gunler": [
+          "2026-11-08"
+        ],
+        "eklenen": 156,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    },
+    {
+      "date": "2026-11-09",
+      "type": "delivery",
+      "key": "milk",
+      "result": {
+        "id": "9633a3aa-4404-425f-b923-e793b2f6beb9",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-09",
+      "type": "sales",
+      "barista": "b1",
+      "result": {
+        "gunler": [
+          "2026-11-09"
+        ],
+        "eklenen": 138,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    },
+    {
+      "date": "2026-11-10",
+      "type": "delivery",
+      "key": "espresso",
+      "result": {
+        "id": "568f9713-7c35-40f9-b48c-2236dff5e36e",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-10",
+      "type": "delivery",
+      "key": "filter",
+      "result": {
+        "id": "3d5d1a8d-d045-4a02-99eb-16b341d8e100",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-10",
+      "type": "delivery",
+      "key": "icecream",
+      "result": {
+        "id": "878cb7f4-f998-4d3e-b2ae-debc423f9fcd",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-10",
+      "type": "sales",
+      "barista": "b2",
+      "result": {
+        "gunler": [
+          "2026-11-10"
+        ],
+        "eklenen": 138,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "type": "delivery",
+      "key": "milk",
+      "result": {
+        "id": "5a41f7e2-1fdf-427a-aa7d-80329db3af26",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "type": "delivery",
+      "key": "syrup",
+      "result": {
+        "id": "76125abe-82f3-4eb5-827f-68485c3f4854",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "type": "delivery",
+      "key": "water",
+      "result": {
+        "id": "0e2aa833-6a82-4831-a226-0304e6f1eaa6",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "type": "delivery",
+      "key": "soda",
+      "result": {
+        "id": "90c56f26-098b-4c9c-9f35-6261d82b55e4",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "type": "sales",
+      "barista": "b4",
+      "result": {
+        "gunler": [
+          "2026-11-12"
+        ],
+        "eklenen": 137,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    },
+    {
+      "date": "2026-11-13",
+      "type": "sales",
+      "barista": "b1",
+      "result": {
+        "gunler": [
+          "2026-11-13"
+        ],
+        "eklenen": 138,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "type": "delivery",
+      "key": "bread",
+      "result": {
+        "id": "27ba320e-a643-4430-90dc-72c7a8a89012",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "type": "delivery",
+      "key": "ham",
+      "result": {
+        "id": "6a4904f4-448c-47b3-b546-d4af7a17987d",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "type": "delivery",
+      "key": "turkey",
+      "result": {
+        "id": "8d4ea6bd-0bc3-4f2d-bd45-2c6c08f66ab2",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "type": "delivery",
+      "key": "rocket",
+      "result": {
+        "id": "13c2097c-27fc-4939-8fa6-a849ce131a88",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "type": "delivery",
+      "key": "olive",
+      "result": {
+        "id": "4d860af3-5069-4560-b1bc-1cfc5cd01452",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "type": "sales",
+      "barista": "b2",
+      "result": {
+        "gunler": [
+          "2026-11-14"
+        ],
+        "eklenen": 154,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    },
+    {
+      "date": "2026-11-15",
+      "type": "delivery",
+      "key": "milk",
+      "result": {
+        "id": "8ba16569-27dc-4a85-9784-1b7eb86ebe58",
+        "durum": "tamam",
+        "tekrar": false,
+        "bekleyen": 0,
+        "stoklanan": 1,
+        "takip_disi": 0,
+        "toplam_tutuyor": true,
+        "irsaliye_mahsup": 0
+      }
+    },
+    {
+      "date": "2026-11-15",
+      "type": "sales",
+      "barista": "b3",
+      "result": {
+        "gunler": [
+          "2026-11-15"
+        ],
+        "eklenen": 154,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    },
+    {
+      "date": "2026-11-16",
+      "type": "sales",
+      "barista": "b4",
+      "result": {
+        "gunler": [
+          "2026-11-16"
+        ],
+        "eklenen": 137,
+        "mukerrer": 0,
+        "tarifsiz": []
+      }
+    }
+  ],
+  "checks": {
+    "stok_farki": {
+      "bitis": "2026-11-06",
+      "durum": "tamam",
+      "genis": true,
+      "satirlar": [
+        {
+          "ad": "Dondurma",
+          "fark": 0,
+          "fire": 0,
+          "birim": "ml",
+          "durum": "tamam",
+          "fiyat": 360,
+          "gelen": 30000,
+          "satis": 3360,
+          "fark_tl": 0,
+          "sayilan": 86640,
+          "beklenen": 86640,
+          "baslangic": 60000,
+          "malzeme_id": "2a6ccb12-9e8b-47b4-82d2-7e6c09025182",
+          "baslangic_tarih": "2026-11-02"
+        },
+        {
+          "ad": "Espresso çekirdeği",
+          "fark": 0,
+          "fire": 0,
+          "birim": "g",
+          "durum": "tamam",
+          "fiyat": 980,
+          "gelen": 20000,
+          "satis": 14364,
+          "fark_tl": 0,
+          "sayilan": 35636,
+          "beklenen": 35636,
+          "baslangic": 30000,
+          "malzeme_id": "f9b716d3-c834-4e13-bc0d-4ee8d5881cb4",
+          "baslangic_tarih": "2026-11-02"
+        },
+        {
+          "ad": "Filtre kahve",
+          "fark": 0,
+          "fire": 0,
+          "birim": "g",
+          "durum": "tamam",
+          "fiyat": 820,
+          "gelen": 6000,
+          "satis": 1200,
+          "fark_tl": 0,
+          "sayilan": 14800,
+          "beklenen": 14800,
+          "baslangic": 10000,
+          "malzeme_id": "1459cc65-7e2c-459f-9f50-9618cec3c8d8",
+          "baslangic_tarih": "2026-11-02"
+        },
+        {
+          "ad": "Hindi füme",
+          "fark": 0,
+          "fire": 0,
+          "birim": "g",
+          "durum": "tamam",
+          "fiyat": 510,
+          "gelen": 0,
+          "satis": 1440,
+          "fark_tl": 0,
+          "sayilan": 3560,
+          "beklenen": 3560,
+          "baslangic": 5000,
+          "malzeme_id": "9d9afc60-9793-489e-963a-9427f8639401",
+          "baslangic_tarih": "2026-11-02"
+        },
+        {
+          "ad": "Jambon",
+          "fark": 0,
+          "fire": 0,
+          "birim": "g",
+          "durum": "tamam",
+          "fiyat": 460,
+          "gelen": 0,
+          "satis": 1440,
+          "fark_tl": 0,
+          "sayilan": 3560,
+          "beklenen": 3560,
+          "baslangic": 5000,
+          "malzeme_id": "8553949f-afef-454f-a74d-e05695ed9be0",
+          "baslangic_tarih": "2026-11-02"
+        },
+        {
+          "ad": "Maden suyu",
+          "fark": 0,
+          "fire": 0,
+          "birim": "adet",
+          "durum": "tamam",
+          "fiyat": 17,
+          "gelen": 300,
+          "satis": 0,
+          "fark_tl": 0,
+          "sayilan": 900,
+          "beklenen": 900,
+          "baslangic": 600,
+          "malzeme_id": "7af1480a-7fa8-4983-89f6-14b334fb576c",
+          "baslangic_tarih": "2026-11-02"
+        },
+        {
+          "ad": "Roka",
+          "fark": 0,
+          "fire": 0,
+          "birim": "g",
+          "durum": "tamam",
+          "fiyat": 160,
+          "gelen": 0,
+          "satis": 640,
+          "fark_tl": 0,
+          "sayilan": 2360,
+          "beklenen": 2360,
+          "baslangic": 3000,
+          "malzeme_id": "bc4caa2b-aa17-4ac7-a0bf-1bd5c22a6ae0",
+          "baslangic_tarih": "2026-11-02"
+        },
+        {
+          "ad": "Sandviç ekmeği",
+          "fark": 0,
+          "fire": 0,
+          "birim": "adet",
+          "durum": "tamam",
+          "fiyat": 11,
+          "gelen": 0,
+          "satis": 64,
+          "fark_tl": 0,
+          "sayilan": 136,
+          "beklenen": 136,
+          "baslangic": 200,
+          "malzeme_id": "68727836-80a7-43ef-9d4d-b0d1ab596b50",
+          "baslangic_tarih": "2026-11-02"
+        },
+        {
+          "ad": "Su 50 cl",
+          "fark": 0,
+          "fire": 0,
+          "birim": "adet",
+          "durum": "tamam",
+          "fiyat": 12,
+          "gelen": 500,
+          "satis": 0,
+          "fark_tl": 0,
+          "sayilan": 1300,
+          "beklenen": 1300,
+          "baslangic": 800,
+          "malzeme_id": "e8b1994f-08b3-4de5-847e-dc3982ecf1d2",
+          "baslangic_tarih": "2026-11-02"
+        },
+        {
+          "ad": "Vanilya şurubu",
+          "fark": 0,
+          "fire": 0,
+          "birim": "ml",
+          "durum": "tamam",
+          "fiyat": 640,
+          "gelen": 9000,
+          "satis": 1600,
+          "fark_tl": 0,
+          "sayilan": 19400,
+          "beklenen": 19400,
+          "baslangic": 12000,
+          "malzeme_id": "ca1b4495-61f3-4d3f-baca-b632cac576be",
+          "baslangic_tarih": "2026-11-02"
+        },
+        {
+          "ad": "Zeytin",
+          "fark": 0,
+          "fire": 0,
+          "birim": "g",
+          "durum": "tamam",
+          "fiyat": 240,
+          "gelen": 0,
+          "satis": 640,
+          "fark_tl": 0,
+          "sayilan": 2360,
+          "beklenen": 2360,
+          "baslangic": 3000,
+          "malzeme_id": "cb7f19ff-2cd1-494f-936c-0be77c8d9eaa",
+          "baslangic_tarih": "2026-11-02"
+        },
+        {
+          "ad": "Süt",
+          "fark": 4100,
+          "fire": 300,
+          "birim": "ml",
+          "durum": "tamam",
+          "fiyat": 48,
+          "gelen": 160000,
+          "satis": 114150,
+          "fark_tl": 196.8,
+          "sayilan": 169650,
+          "beklenen": 165550,
+          "baslangic": 120000,
+          "malzeme_id": "0ef5b214-b7bb-43e0-86a8-0eaa32ccb6a7",
+          "baslangic_tarih": "2026-11-02"
+        }
+      ],
+      "sayim_id": "ebeee6eb-ef8f-4064-9b22-0de88e56c2f8",
+      "sayimlar": [
+        {
+          "id": "ebeee6eb-ef8f-4064-9b22-0de88e56c2f8",
+          "genis": true,
+          "tarih": "2026-11-06"
+        },
+        {
+          "id": "b6ede655-cb31-42b5-8a6c-78afc3c4f49e",
+          "genis": true,
+          "tarih": "2026-11-02"
+        }
+      ],
+      "uyarilar": [],
+      "baslangic": "2026-11-02",
+      "toplam_acik_tl": 0,
+      "toplam_fazla_tl": 196.8
+    },
+    "acik_trendi": [
+      {
+        "gun": 4,
+        "bitis": "2026-11-06",
+        "acik_tl": 0,
+        "fazla_tl": 196.8,
+        "sayim_id": "ebeee6eb-ef8f-4064-9b22-0de88e56c2f8",
+        "uyarilar": [],
+        "baslangic": "2026-11-02",
+        "satis_gun": 4,
+        "en_cok_acik": [],
+        "kullanilan_tl": 25144.72
+      }
+    ],
+    "gunluk_kontrol": {
+      "bugun": "2026-11-17",
+      "son_satis": "2026-11-16",
+      "son_sayim": "2026-11-06",
+      "acik_teslimat": 0,
+      "fiyat_kontrol": 0,
+      "elle_giris_7gun": 0,
+      "acik_teslimat_tl": 0,
+      "elle_fiyat_kontrol": []
+    },
+    "fiyat_degisimleri": [
+      {
+        "ad": "Dondurma",
+        "son": 388.8,
+        "birim": "ml",
+        "uyari": true,
+        "onceki": 360,
+        "ortalama": 374.4,
+        "son_tarih": "2026-11-10",
+        "aylik_etki": 383,
+        "malzeme_id": "2a6ccb12-9e8b-47b4-82d2-7e6c09025182",
+        "onceki_tarih": "2026-11-03",
+        "degisim_yuzde": 8,
+        "aylik_kullanim": 13307
+      },
+      {
+        "ad": "Filtre kahve",
+        "son": 820,
+        "birim": "g",
+        "uyari": false,
+        "onceki": 820,
+        "ortalama": 820,
+        "son_tarih": "2026-11-10",
+        "aylik_etki": 0,
+        "malzeme_id": "1459cc65-7e2c-459f-9f50-9618cec3c8d8",
+        "onceki_tarih": "2026-11-03",
+        "degisim_yuzde": 0,
+        "aylik_kullanim": 4854
+      },
+      {
+        "ad": "Sandviç ekmeği",
+        "son": 11,
+        "birim": "adet",
+        "uyari": false,
+        "onceki": 11,
+        "ortalama": 11,
+        "son_tarih": "2026-11-14",
+        "aylik_etki": 0,
+        "malzeme_id": "68727836-80a7-43ef-9d4d-b0d1ab596b50",
+        "onceki_tarih": "2026-11-07",
+        "degisim_yuzde": 0,
+        "aylik_kullanim": 266
+      },
+      {
+        "ad": "Maden suyu",
+        "son": 17,
+        "birim": "adet",
+        "uyari": false,
+        "onceki": 17,
+        "ortalama": 17,
+        "son_tarih": "2026-11-12",
+        "aylik_etki": 0,
+        "malzeme_id": "7af1480a-7fa8-4983-89f6-14b334fb576c",
+        "onceki_tarih": "2026-11-05",
+        "degisim_yuzde": 0,
+        "aylik_kullanim": 21
+      },
+      {
+        "ad": "Jambon",
+        "son": 460,
+        "birim": "g",
+        "uyari": false,
+        "onceki": 460,
+        "ortalama": 460,
+        "son_tarih": "2026-11-14",
+        "aylik_etki": 0,
+        "malzeme_id": "8553949f-afef-454f-a74d-e05695ed9be0",
+        "onceki_tarih": "2026-11-07",
+        "degisim_yuzde": 0,
+        "aylik_kullanim": 5979
+      },
+      {
+        "ad": "Hindi füme",
+        "son": 510,
+        "birim": "g",
+        "uyari": false,
+        "onceki": 510,
+        "ortalama": 510,
+        "son_tarih": "2026-11-14",
+        "aylik_etki": 0,
+        "malzeme_id": "9d9afc60-9793-489e-963a-9427f8639401",
+        "onceki_tarih": "2026-11-07",
+        "degisim_yuzde": 0,
+        "aylik_kullanim": 5979
+      },
+      {
+        "ad": "Roka",
+        "son": 160,
+        "birim": "g",
+        "uyari": false,
+        "onceki": 160,
+        "ortalama": 160,
+        "son_tarih": "2026-11-14",
+        "aylik_etki": 0,
+        "malzeme_id": "bc4caa2b-aa17-4ac7-a0bf-1bd5c22a6ae0",
+        "onceki_tarih": "2026-11-07",
+        "degisim_yuzde": 0,
+        "aylik_kullanim": 2657
+      },
+      {
+        "ad": "Vanilya şurubu",
+        "son": 640,
+        "birim": "ml",
+        "uyari": false,
+        "onceki": 640,
+        "ortalama": 640,
+        "son_tarih": "2026-11-12",
+        "aylik_etki": 0,
+        "malzeme_id": "ca1b4495-61f3-4d3f-baca-b632cac576be",
+        "onceki_tarih": "2026-11-05",
+        "degisim_yuzde": 0,
+        "aylik_kullanim": 6257
+      },
+      {
+        "ad": "Zeytin",
+        "son": 240,
+        "birim": "g",
+        "uyari": false,
+        "onceki": 240,
+        "ortalama": 240,
+        "son_tarih": "2026-11-14",
+        "aylik_etki": 0,
+        "malzeme_id": "cb7f19ff-2cd1-494f-936c-0be77c8d9eaa",
+        "onceki_tarih": "2026-11-07",
+        "degisim_yuzde": 0,
+        "aylik_kullanim": 2657
+      },
+      {
+        "ad": "Su 50 cl",
+        "son": 12,
+        "birim": "adet",
+        "uyari": false,
+        "onceki": 12,
+        "ortalama": 12,
+        "son_tarih": "2026-11-12",
+        "aylik_etki": 0,
+        "malzeme_id": "e8b1994f-08b3-4de5-847e-dc3982ecf1d2",
+        "onceki_tarih": "2026-11-05",
+        "degisim_yuzde": 0,
+        "aylik_kullanim": 21
+      },
+      {
+        "ad": "Süt",
+        "son": 48,
+        "birim": "ml",
+        "uyari": false,
+        "onceki": 48,
+        "ortalama": 48,
+        "son_tarih": "2026-11-15",
+        "aylik_etki": 0,
+        "malzeme_id": "0ef5b214-b7bb-43e0-86a8-0eaa32ccb6a7",
+        "onceki_tarih": "2026-11-12",
+        "degisim_yuzde": 0,
+        "aylik_kullanim": 462214
+      },
+      {
+        "ad": "Espresso çekirdeği",
+        "son": 980,
+        "birim": "g",
+        "uyari": false,
+        "onceki": 980,
+        "ortalama": 980,
+        "son_tarih": "2026-11-10",
+        "aylik_etki": 0,
+        "malzeme_id": "f9b716d3-c834-4e13-bc0d-4ee8d5881cb4",
+        "onceki_tarih": "2026-11-03",
+        "degisim_yuzde": 0,
+        "aylik_kullanim": 57934
+      }
+    ],
+    "sayim_talebi": null,
+    "barista_stok_farki": {
+      "error": "Stok farkı raporunu yalnızca patron görebilir.",
+      "data": null
+    },
+    "barista_fiyatlar": {
+      "error": null,
+      "data": []
+    },
+    "barista_ozet": {
+      "error": "Bu bilgi yalnız patrona açık.",
+      "data": null
+    },
+    "baska_mekan_urun": {
+      "error": null,
+      "data": []
+    },
+    "baska_mekan_sayim": {
+      "error": null,
+      "data": {
+        "durum": "sayim_yok",
+        "sayimlar": []
+      }
+    }
+  },
+  "salesFiles": [
+    {
+      "date": "2026-11-03",
+      "filename": "z-raporu-2026-11-03.csv",
+      "rows": 137,
+      "drinks": 221
+    },
+    {
+      "date": "2026-11-04",
+      "filename": "z-raporu-2026-11-04.csv",
+      "rows": 138,
+      "drinks": 222
+    },
+    {
+      "date": "2026-11-05",
+      "filename": "z-raporu-2026-11-05.csv",
+      "rows": 137,
+      "drinks": 207
+    },
+    {
+      "date": "2026-11-06",
+      "filename": "z-raporu-2026-11-06.csv",
+      "rows": 138,
+      "drinks": 228
+    },
+    {
+      "date": "2026-11-07",
+      "filename": "z-raporu-2026-11-07.csv",
+      "rows": 154,
+      "drinks": 335
+    },
+    {
+      "date": "2026-11-08",
+      "filename": "z-raporu-2026-11-08.csv",
+      "rows": 156,
+      "drinks": 357
+    },
+    {
+      "date": "2026-11-09",
+      "filename": "z-raporu-2026-11-09.csv",
+      "rows": 138,
+      "drinks": 222
+    },
+    {
+      "date": "2026-11-10",
+      "filename": "z-raporu-2026-11-10.csv",
+      "rows": 138,
+      "drinks": 222
+    },
+    {
+      "date": "2026-11-11",
+      "filename": "z-raporu-2026-11-11.csv",
+      "rows": 138,
+      "drinks": 222
+    },
+    {
+      "date": "2026-11-12",
+      "filename": "z-raporu-2026-11-12.csv",
+      "rows": 137,
+      "drinks": 213
+    },
+    {
+      "date": "2026-11-13",
+      "filename": "z-raporu-2026-11-13.csv",
+      "rows": 138,
+      "drinks": 228
+    },
+    {
+      "date": "2026-11-14",
+      "filename": "z-raporu-2026-11-14.csv",
+      "rows": 154,
+      "drinks": 344
+    },
+    {
+      "date": "2026-11-15",
+      "filename": "z-raporu-2026-11-15.csv",
+      "rows": 154,
+      "drinks": 328
+    },
+    {
+      "date": "2026-11-16",
+      "filename": "z-raporu-2026-11-16.csv",
+      "rows": 137,
+      "drinks": 219
+    }
+  ]
+}

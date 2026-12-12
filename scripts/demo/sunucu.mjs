@@ -38,7 +38,9 @@ const EK = VERI === 'scripts/demo/demo-veri.sql' && SEMA.includes('sql/21_mal_ka
   ? ['scripts/demo/demo-mal-kabul.sql'] : [];
 // 25 (elle satış kapalı) demo verisinden SONRA: demo-veri.sql geçmiş haftaların satışını eski yoldan yazar.
 const SON = ['sql/25_satis_yalniz_rapor.sql', 'sql/26_dogru_hesap.sql', 'sql/27_fire_recete_surumu.sql', 'sql/28_fatura_birim_fiyat.sql', 'sql/29_sayim_tarihi.sql', 'sql/30_ayni_gun_sirasi.sql', 'sql/31_okuma_duzeltme.sql', 'sql/32_menude_olmayan.sql', 'sql/33_icerik_mukerrer.sql', 'sql/34_pasif_stok.sql', 'sql/35_gec_kayit_kurallari.sql', 'sql/36_irsaliye.sql', 'sql/37_sayim_talebi.sql', 'sql/38_sayim_ayarlari.sql', 'sql/39_satis_eksik.sql', 'sql/40_fis_tarihli_anahtar.sql'].filter((d) => existsSync(join(KOK, d)));
-const db = await veritabani([...SEMA, VERI, ...EK, ...SON], { sessiz: true });
+// Çekirdek (42) + demo kasa hesabı / kayıp kayıtları: yalnız bu dosyalar varsa.
+const CEKIRDEK = ['sql/42_cekirdek.sql', 'scripts/demo/cekirdek-demo.sql'].filter((d) => existsSync(join(KOK, d)));
+const db = await veritabani([...SEMA, VERI, ...EK, ...SON, ...(VERI === 'scripts/demo/demo-veri.sql' ? CEKIRDEK : CEKIRDEK.slice(0, 1))], { sessiz: true });
 // Demo hesapları: demo-veri.sql "-- hesap: e-posta şifre" satırlarıyla tanımlar (yalnız bu yerel demo için).
 const HESAPLAR = new Map([...readFileSync(join(KOK, VERI), 'utf8').matchAll(/^-- hesap: (\S+) (\S+)/gm)]
   .map((m) => [m[1], m[2]]));

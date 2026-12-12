@@ -1,0 +1,62 @@
+[
+  {
+    "name": "barista fiyat kolonu",
+    "error": "permission denied for table malzemeler",
+    "empty": true,
+    "sample": "null"
+  },
+  {
+    "name": "barista özet",
+    "error": "Bu bilgi yalnız patrona açık.",
+    "empty": true,
+    "sample": "null"
+  },
+  {
+    "name": "barista stok farkı",
+    "error": "Stok farkı raporunu yalnızca patron görebilir.",
+    "empty": true,
+    "sample": "null"
+  },
+  {
+    "name": "barista sayım iste",
+    "error": "Sayımı yalnız patron isteyebilir.",
+    "empty": true,
+    "sample": "null"
+  },
+  {
+    "name": "müdür adayı özet",
+    "error": "Bu bilgi yalnız patrona açık.",
+    "empty": true,
+    "sample": "null"
+  },
+  {
+    "name": "müdür adayı fark",
+    "error": "Stok farkı raporunu yalnızca patron görebilir.",
+    "empty": true,
+    "sample": "null"
+  },
+  {
+    "name": "başka mekan ürün",
+    "error": null,
+    "empty": true,
+    "sample": "[]"
+  },
+  {
+    "name": "başka mekan giriş",
+    "error": null,
+    "empty": true,
+    "sample": "[]"
+  },
+  {
+    "name": "başka mekan mekan kaydı",
+    "error": null,
+    "empty": true,
+    "sample": "[]"
+  },
+  {
+    "name": "başka mekan rapor",
+    "error": null,
+    "empty": true,
+    "sample": "{\"durum\":\"sayim_yok\",\"sayimlar\":[]}"
+  }
+]

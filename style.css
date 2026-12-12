@@ -979,3 +979,28 @@ details.stok-satir > summary { color: var(--metin); }
 .liste-kart > p:last-child { margin: 4px 0 14px; }
 /* Rapor kartındaki amber kutu: nötr kart üstünde açık temada da okunur (eski koyu kart rengi kalmıştı). */
 .kahraman .durum-kart.sari { background: var(--sari-zemin); border-color: color-mix(in srgb, var(--sari) 45%, transparent); color: var(--metin); }
+
+/* ---- Çekirdek: kayıp özeti, satış günleri, barista giriş durumu ---- */
+.kayip-cubuk { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 14px 0 4px; background: var(--cizgi); gap: 2px; }
+.kayip-cubuk .kb-ok { background: var(--yesil) !important; min-width: 0; }
+.kayip-cubuk .kb-acik { background: var(--kirmizi) !important; min-width: 0; }
+.kayit-orani { margin: 10px 0 0; font-size: 17px; font-weight: 800; }
+.oran-yon { font-weight: 800; }
+.oran-yon.iyi { color: var(--yesil); }
+.oran-yon.kotu { color: var(--kirmizi); }
+.aciklanamayan-detay summary { font-weight: 800; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.aciklanamayan-detay h3 { margin: 16px 0 6px; font-size: 15px; }
+.stok-ozet { margin: 0 0 8px; color: var(--soluk); font-size: 14px; }
+.gun-satir { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--cizgi); }
+.gun-satir:last-of-type { border-bottom: 0; }
+.gun-satir .gun-ad { font-weight: 700; }
+.gun-satir small { grid-column: 1; color: var(--soluk); }
+.gun-satir button { grid-column: 2; grid-row: 1 / span 2; }
+.gun-satir.eksik .gun-ad { color: var(--sari); }
+.giris-durumu { margin-top: 16px; }
+.giris-satir { display: grid; grid-template-columns: 1fr auto; padding: 8px 0; border-bottom: 1px solid var(--cizgi); align-items: center; }
+.giris-satir:last-child { border-bottom: 0; }
+.giris-satir small { grid-column: 1; color: var(--soluk); }
+.giris-satir b { grid-column: 2; grid-row: 1 / span 2; }
+.giris-satir.tamam b { color: var(--yesil); }
+.giris-satir.eksik b { color: var(--sari); }

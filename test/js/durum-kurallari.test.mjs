@@ -127,3 +127,37 @@ test('durum kartı alt satırı: tek karşılaştırma', () => {
   const onceki = [200, 220, 180, 250].map((x) => donem(x, 9000));
   assert.equal(farkSatiri(farkDurumu([donem(389, 9725), ...onceki], 5, 10000)), '7 günde 389 TL fark · normali ~210 TL');
 });
+
+// ---------- Çekirdek hesap ----------
+import { olmasiGereken, aciklanamayanFark, kayitOrani, oranYonu, kayipCumlesi, eksikGunCumlesi } from '../../patron-hesap.js';
+
+test('olması gereken = önceki + gelen − satılan − kayıtlı kayıp; açıklanamayan fark = sayılan − olması gereken', () => {
+  const b = olmasiGereken({ onceki: 10000, gelen: 2000, satilan: 7000, kayitliKayip: 700 });
+  assert.equal(b, 4300);
+  assert.equal(aciklanamayanFark(3800, b), -500);
+  assert.equal(aciklanamayanFark(4300, b), 0);
+});
+
+test('açıklanamayan fark: satış günü eksik dönemde hesaplanmaz', () => {
+  assert.equal(aciklanamayanFark(3800, 4300, { satisEksikGun: 1 }), null);
+  assert.equal(kayitOrani(1500, aciklanamayanFark(3800, 4300, { satisEksikGun: 2 })), null);
+});
+
+test('kayıt oranı: kayıtlı ÷ (kayıtlı + açıklanamayan); yön geçen döneme göre', () => {
+  assert.equal(kayitOrani(1500, 600), 71);
+  assert.equal(kayitOrani(0, 600), 0);
+  assert.equal(kayitOrani(500, 0), 100);
+  assert.equal(kayitOrani(0, 0), null);
+  assert.equal(oranYonu(71, 60), 'yukari');
+  assert.equal(oranYonu(50, 60), 'asagi');
+  assert.equal(oranYonu(60, 60), 'ayni');
+  assert.equal(oranYonu(60, null), null);
+});
+
+test('Özet cümleleri', () => {
+  assert.equal(kayipCumlesi({ durum: 'tamam', toplam: 2100 }), 'Bu hafta 2.100 TL kayıp');
+  assert.equal(kayipCumlesi({ durum: 'satis_eksik', toplam: null }), null);
+  assert.equal(eksikGunCumlesi(['2026-11-16'], true), '16 Kasım satış raporu eksik · kasa yükleyecek');
+  assert.equal(eksikGunCumlesi(['2026-11-16', '2026-11-17'], false), '16 Kasım ve 1 gün daha satış raporu eksik · sen yükle');
+  assert.equal(eksikGunCumlesi([]), null);
+});

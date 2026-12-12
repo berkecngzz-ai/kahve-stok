@@ -1,0 +1,149 @@
+{
+  "irsa": {
+    "id": "710d4d07-94c9-4ec7-ae15-0e0849e6c564",
+    "durum": "tamam",
+    "tekrar": false,
+    "bekleyen": 0,
+    "irsaliye": true,
+    "stoklanan": 1,
+    "takip_disi": 0,
+    "toplam_tutuyor": false
+  },
+  "invoice": {
+    "id": "a022e7d4-efd5-4027-9022-4ed643a59c61",
+    "durum": "tamam",
+    "tekrar": false,
+    "bekleyen": 0,
+    "stoklanan": 1,
+    "takip_disi": 0,
+    "toplam_tutuyor": true,
+    "irsaliye_mahsup": 1
+  },
+  "stok": {
+    "before": {
+      "tarih": "2026-11-17",
+      "malzemeler": [
+        {
+          "ad": "Süt",
+          "fire": 0,
+          "aktif": true,
+          "birim": "ml",
+          "fiyat": 48,
+          "gelen": 0,
+          "satis": 0,
+          "simdi": null,
+          "gunluk": null,
+          "sayilan": null,
+          "deger_tl": null,
+          "yeter_gun": null,
+          "malzeme_id": "e0fdb73f-0243-4c4b-8ae9-da205abd9bc3",
+          "sayim_tarih": null,
+          "sayim_gun_once": null
+        },
+        {
+          "ad": "Vanilya şurubu",
+          "fire": 0,
+          "aktif": true,
+          "birim": "ml",
+          "fiyat": 640,
+          "gelen": 0,
+          "satis": 0,
+          "simdi": null,
+          "gunluk": null,
+          "sayilan": null,
+          "deger_tl": null,
+          "yeter_gun": null,
+          "malzeme_id": "b051a75b-1cae-4f8c-be72-61fd615dee70",
+          "sayim_tarih": null,
+          "sayim_gun_once": null
+        }
+      ],
+      "kullanim_gun": 0
+    },
+    "afterIrsa": {
+      "tarih": "2026-11-17",
+      "malzemeler": [
+        {
+          "ad": "Süt",
+          "fire": 0,
+          "aktif": true,
+          "birim": "ml",
+          "fiyat": 48,
+          "gelen": 0,
+          "satis": 0,
+          "simdi": null,
+          "gunluk": 0,
+          "sayilan": null,
+          "deger_tl": null,
+          "yeter_gun": null,
+          "malzeme_id": "e0fdb73f-0243-4c4b-8ae9-da205abd9bc3",
+          "sayim_tarih": null,
+          "sayim_gun_once": null
+        },
+        {
+          "ad": "Vanilya şurubu",
+          "fire": 0,
+          "aktif": true,
+          "birim": "ml",
+          "fiyat": 640,
+          "gelen": 0,
+          "satis": 0,
+          "simdi": null,
+          "gunluk": 0,
+          "sayilan": null,
+          "deger_tl": null,
+          "yeter_gun": null,
+          "malzeme_id": "b051a75b-1cae-4f8c-be72-61fd615dee70",
+          "sayim_tarih": null,
+          "sayim_gun_once": null
+        }
+      ],
+      "kullanim_gun": 2
+    },
+    "afterInvoice": {
+      "tarih": "2026-11-17",
+      "malzemeler": [
+        {
+          "ad": "Süt",
+          "fire": 0,
+          "aktif": true,
+          "birim": "ml",
+          "fiyat": 48,
+          "gelen": 0,
+          "satis": 0,
+          "simdi": null,
+          "gunluk": 0,
+          "sayilan": null,
+          "deger_tl": null,
+          "yeter_gun": null,
+          "malzeme_id": "e0fdb73f-0243-4c4b-8ae9-da205abd9bc3",
+          "sayim_tarih": null,
+          "sayim_gun_once": null
+        },
+        {
+          "ad": "Vanilya şurubu",
+          "fire": 0,
+          "aktif": true,
+          "birim": "ml",
+          "fiyat": 640,
+          "gelen": 0,
+          "satis": 0,
+          "simdi": null,
+          "gunluk": 0,
+          "sayilan": null,
+          "deger_tl": null,
+          "yeter_gun": null,
+          "malzeme_id": "b051a75b-1cae-4f8c-be72-61fd615dee70",
+          "sayim_tarih": null,
+          "sayim_gun_once": null
+        }
+      ],
+      "kullanim_gun": 2
+    }
+  },
+  "syrupFactor": 750,
+  "syrupFactorSpaced": 9000,
+  "fruit": {
+    "sinif": "belirsiz"
+  }
+}

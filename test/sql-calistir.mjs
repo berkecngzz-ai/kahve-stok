@@ -39,6 +39,7 @@ export const ZINCIR = [
   'sql/38_sayim_ayarlari.sql', 'test/sayim_ayarlari_test.sql',
   'sql/39_satis_eksik.sql', 'test/satis_eksik_test.sql',
   'sql/40_fis_tarihli_anahtar.sql', 'test/fis_tarihli_anahtar_test.sql',
+  'sql/42_cekirdek.sql', 'test/cekirdek_test.sql',
 ];
 
 // SQL metnini ifadelere böler: tırnak, $etiket$ gövdeleri ve yorumlar içindeki ';' bölmez.
